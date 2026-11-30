@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06111a">
+  <meta name="description" content="Discover, search, and analyze Spanish public-sector technology tenders with Tenders.">
+  <title>Tenders — Public Procurement Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06111a;
+      --panel: #0a1b25;
+      --panel-2: #0d2530;
+      --line: #123b48;
+      --text: #effaff;
+      --muted: #a4bac4;
+      --accent: #09c9eb;
+      --accent-2: #1bd9c2;
+      --mono: "DM Mono", monospace;
+      --sans: "Manrope", sans-serif;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3fafc;
+      --panel: #fff;
+      --panel-2: #e7f6fa;
+      --line: #c6e2e9;
+      --text: #09232d;
+      --muted: #4c6872;
+      --accent: #008cac;
+      --accent-2: #078f81;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    header { height: 74px; border-bottom: 1px solid var(--line); }
+    .nav { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; letter-spacing: -1px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 35px; height: 35px;
+      border: 1px solid var(--accent); border-radius: 10px;
+      background: linear-gradient(140deg, var(--accent), #0878a8); color: #04131b;
+      font-size: 18px;
+    }
+    .links { display: flex; align-items: center; gap: 22px; color: var(--muted); font-size: 12px; }
+    .links a:hover, footer a:hover { color: var(--accent); }
+    .github, .theme-toggle { border: 1px solid var(--line); border-radius: 5px; padding: 9px 12px; }
+    .github { color: var(--text); }
+    .theme-toggle { background: var(--panel); color: var(--text); font: 11px var(--mono); cursor: pointer; }
+    .github:hover, .theme-toggle:hover { border-color: var(--accent); }
+    .hero { padding: 76px 0 58px; }
+    .eyebrow, .kicker { display: flex; align-items: center; gap: 10px; color: var(--accent); font: 10px var(--mono); letter-spacing: 1.8px; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: var(--accent); content: ""; }
+    h1 { max-width: 860px; margin: 20px 0 16px; font-size: clamp(42px, 7vw, 76px); line-height: 1.02; letter-spacing: -.07em; }
+    h1 span { color: var(--accent); }
+    .lead { max-width: 670px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 17px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; font-weight: 800; transition: transform .15s, border-color .15s; }
+    .button:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .primary { border-color: var(--accent); background: var(--accent); color: #04131b; }
+    .banner { overflow: hidden; margin-top: 45px; border: 1px solid var(--line); border-radius: 9px; background: #020b12; box-shadow: 0 28px 90px #0006; }
+    .banner img { display: block; width: 100%; height: auto; }
+    .strip { border-block: 1px solid var(--line); padding: 18px 0; }
+    .strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 22px; color: var(--muted); font: 10px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+    .strip strong { color: var(--text); font-weight: 500; }
+    section.content { padding: 78px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 28px; }
+    h2 { margin: 11px 0 0; font-size: clamp(30px, 4vw, 45px); line-height: 1.12; letter-spacing: -.06em; }
+    .section-note { max-width: 370px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card, .arch-card { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+    .card { min-height: 168px; padding: 22px; }
+    .icon { margin-bottom: 22px; color: var(--accent); font: 10px var(--mono); letter-spacing: 1px; }
+    .card h3, .arch-card h3 { margin: 0 0 8px; font-size: 14px; }
+    .card p, .arch-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .architecture { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .arch-card { padding: 22px; }
+    .demo-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #020b12; box-shadow: 0 24px 70px #0005; }
+    video { display: block; width: 100%; max-height: 680px; background: #020b12; }
+    .demo-caption { padding: 14px 18px; border-top: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); }
+    .docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .doc-link { display: block; padding: 19px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+    .doc-link:hover { border-color: var(--accent); }
+    .doc-link strong { display: block; margin-bottom: 7px; font-size: 12px; }
+    .doc-link span { color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 26px; border: 1px solid var(--line); border-radius: 7px; background: linear-gradient(120deg, var(--panel), var(--panel-2)); }
+    .cta h2 { margin: 0; font-size: 24px; }
+    .cta p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .cta .actions { flex-shrink: 0; margin: 0; }
+    footer { padding: 23px 0; border-top: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 36px, 1160px); }
+      .links { gap: 10px; }
+      .links > a:not(.github) { display: none; }
+      .hero { padding-top: 56px; }
+      .section-head { display: block; }
+      .section-note { margin-top: 13px; }
+      .grid, .docs { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+      .icon { margin-bottom: 14px; }
+      .architecture { grid-template-columns: 1fr; }
+      .cta { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Tenders home"><span class="brand-mark" aria-hidden="true">⌂</span>tenders</a>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#demo">Demo</a>
+        <a href="#docs">Docs</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">☼ Light</button>
+        <a class="github" href="https://github.com/venturaproject/tenders">GitHub ↗</a>
+      </div>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Public procurement intelligence</div>
+        <h1>Discover and analyze<br>Spanish <span>public tenders.</span></h1>
+        <p class="lead">A workspace to find, manage, and analyze technology tenders from Spain's public sector. Browse official PLACSP and aggregated-platform records with their original source identity and provenance intact.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Get started ↗</a>
+          <a class="button" href="#demo">Watch the demo</a>
+          <a class="button" href="https://github.com/venturaproject/tenders/tree/main/doc">Explore technical docs</a>
+        </div>
+        <div class="banner">
+          <img src="header-public.png" alt="Tenders public procurement intelligence dashboard and platform overview">
+        </div>
+      </div>
+    </section>
+    <div class="strip"><div class="wrap">
+      <span><strong>Official sources</strong> · PLACSP Atom/CODICE</span>
+      <span><strong>Rust API</strong> · Axum</span>
+      <span><strong>React</strong> · TypeScript</span>
+      <span><strong>PostgreSQL</strong> · persistent catalog</span>
+      <span><strong>OAuth2</strong> · external API</span>
+    </div></div>
+    <section class="content" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">One workspace · official data</div><h2>From public notices<br>to useful insight.</h2></div>
+          <p class="section-note">Tenders synchronizes official procurement feeds into a searchable catalog and provides a secure API for external consumers.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">01 / SOURCES</div><h3>Official procurement feeds</h3><p>Import PLACSP Atom/CODICE notices from hosted contracting profiles and aggregated platforms.</p></article>
+          <article class="card"><div class="icon">02 / CATALOG</div><h3>Traceable records</h3><p>Keep provider identity, original identifiers, source labels, and official detail links attached to records.</p></article>
+          <article class="card"><div class="icon">03 / SEARCH</div><h3>Search and filters</h3><p>Search by publication date, amount, and text, with pagination through the stored catalog.</p></article>
+          <article class="card"><div class="icon">04 / API</div><h3>OAuth-protected access</h3><p>External clients use OAuth client credentials and the dedicated read-only <code>tenders:read</code> scope.</p></article>
+          <article class="card"><div class="icon">05 / OPERATE</div><h3>Admin workspace</h3><p>Manage application settings, API clients, synchronization, saved searches, and notifications.</p></article>
+          <article class="card"><div class="icon">06 / DEPLOY</div><h3>Self-hosted stack</h3><p>Run the app with Docker Compose, PostgreSQL, Redis, and Nginx in development or production.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="content" id="architecture" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">Clear boundaries</div><h2>Built for a maintainable<br>procurement workspace.</h2></div>
+          <p class="section-note">The backend follows DDD and Clean Architecture boundaries, keeping transport and persistence adapters outside application and domain logic.</p>
+        </div>
+        <div class="architecture">
+          <article class="arch-card"><h3>Rust API</h3><p>Axum and Tokio expose the application API; CQRS read use cases support catalog search, detail, and overview.</p></article>
+          <article class="arch-card"><h3>React administration</h3><p>A TypeScript frontend provides the operator workspace and consumes feature-specific API services.</p></article>
+          <article class="arch-card"><h3>Persistence and limits</h3><p>PostgreSQL stores tender records and application state. Redis can share rate-limit counters across API processes.</p></article>
+          <article class="arch-card"><h3>Official source adapters</h3><p>Provider-specific Atom/CODICE data is mapped into canonical records while preserving source identity and provenance.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="content" id="demo" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">See it in action</div><h2>Product demo.</h2></div>
+          <p class="section-note">A walkthrough of the current application and its tender discovery workflow.</p>
+        </div>
+        <div class="demo-frame">
+          <video controls preload="metadata" poster="header-public.png" playsinline>
+            <source src="demo-web.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="demo-web.mp4">Download the demo</a>.
+          </video>
+          <div class="demo-caption">TENDERS · PRODUCT WALKTHROUGH</div>
+        </div>
+      </div>
+    </section>
+    <section class="content" id="docs" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head">
+          <div><div class="kicker">Project documentation</div><h2>Explore the docs.</h2></div>
+          <p class="section-note">Implementation, architecture, API, and operations references maintained alongside the code.</p>
+        </div>
+        <div class="docs">
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/api.md"><strong>External API</strong><span>OAuth authentication, tender endpoints, and API documentation.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/architecture.md"><strong>Architecture</strong><span>System components, boundaries, and persistence choices.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/design-principles.md"><strong>Design principles</strong><span>DDD, Clean Architecture, CQRS, and conformance guidance.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/backend.md"><strong>Backend</strong><span>Rust modules, HTTP API groups, and storage.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/frontend.md"><strong>Frontend</strong><span>React structure, features, and API integration.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/operations.md"><strong>Operations &amp; security</strong><span>Deployment, configuration, and security boundaries.</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="content" id="start" style="padding-top:0">
+      <div class="wrap">
+        <div class="cta">
+          <div><h2>Start with Tenders.</h2><p>Run the development stack with Docker Compose and explore the API and technical documentation.</p></div>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Quick start ↗</a>
+            <a class="button" href="https://github.com/venturaproject/tenders">GitHub repository</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>© Tenders · Public Procurement Intelligence</span><span><a href="https://github.com/venturaproject/tenders">GitHub ↗</a> · <a href="https://github.com/venturaproject/tenders/tree/main/doc">Technical documentation</a></span></div></footer>
+  <script>
+    const button = document.getElementById("theme-toggle");
+    const storageKey = "tenders-landing-theme";
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const light = theme === "light";
+      button.textContent = light ? "☾ Dark" : "☼ Light";
+      button.setAttribute("aria-label", `Switch to ${light ? "dark" : "light"} mode`);
+    }
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem(storageKey); } catch {}
+    setTheme(savedTheme || "dark");
+    button.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(theme);
+      try { localStorage.setItem(storageKey, theme); } catch {}
+    });
+  </script>
+</body>
+</html>

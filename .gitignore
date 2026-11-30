@@ -1,0 +1,16 @@
+/backend/target
+.env
+/backend/uploads/*
+!/backend/uploads/.gitkeep
+
+# Local test spreadsheet (real data — do not commit)
+/backend/input.xlsx
+
+# Playwright MCP artifacts (local browser snapshots, screenshots, and logs)
+/.playwright-mcp/
+
+# macOS Finder metadata
+.DS_Store
+
+# Original supplied header mentions licit.es; publish the corrected derivative instead.
+/doc/header.png
