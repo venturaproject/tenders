@@ -59,7 +59,7 @@ request flows.
 
 ## Requirements
 
-- Docker with Docker Compose support
+- Docker
 
 ## Installation and development
 
