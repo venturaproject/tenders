@@ -14,28 +14,95 @@ Tenders is a workspace for discovering Spanish public-sector technology tenders.
 It combines a Rust API, a React administration panel, and Docker-based
 development and production environments.
 
-## Current status
+## Contents
 
-The backend imports Atom/CODICE notices from the two official PLACSP feed
-families (hosted profiles and aggregated platforms), preserves source
-provenance, and stores synchronized records in PostgreSQL. The panel provides
-authenticated access to the application.
+- [Technology stack](#stack)
+- [Architecture and project structure](#architecture-and-project-structure)
+- [Features and product scope](#features-and-product-scope)
+- [Installation and development](#installation-and-development)
+  - [Requirements](#requirements)
+  - [Quick start](#quick-start)
+  - [Configuration](#configuration)
+- [Demo](#demo)
+- [API](#api)
+- [Documentation](#documentation)
+- [Status and security notes](#status-and-security-notes)
+- [License](#license)
 
-External consumers can read the stored catalog through OAuth client credentials
-using the `tenders:read` scope:
+## Stack
 
-- `GET /api/v1/tenders` — paginated search, with `published_on`,
-  `published_from`, `published_to`, `max_amount`, and `q` filters.
-- `GET /api/v1/tenders/{tender_key}` — record detail using the stable
-  `source:source_id` key.
-- `GET /api/v1/tenders/overview` — catalog totals and source breakdown.
+- **Backend:** Rust API and PostgreSQL.
+- **Frontend:** React and Vite administration panel.
+- **Development and deployment:** Docker Compose, with Nginx and TLS for the
+  production stack.
 
-The API serves records already stored by this application. It does not query
-licit.es in real time, and the complete PLACSP historical archive is not
-necessarily imported. Records retain their official source, original identifier,
-and detail URL when available.
+## Architecture and project structure
 
-## Product demo
+- `frontend/` — React/Vite administration panel.
+- `backend/` — Rust API and official Atom feed synchronization.
+- `infrastructure/` — Dockerfiles and Nginx configuration.
+- `compose.dev.yml` / `compose.prod.yml` — development and production stacks.
+
+See the [architecture guide](doc/architecture.md) for component boundaries and
+request flows.
+
+## Features and product scope
+
+- Imports Atom/CODICE notices from the two official PLACSP feed families:
+  hosted profiles and aggregated platforms.
+- Stores synchronized tender records in PostgreSQL while preserving their
+  source, original identifier, and detail URL when available.
+- Provides an authenticated React administration panel backed by a Rust API.
+- Exposes the stored catalog to external clients through OAuth client
+  credentials.
+- Includes Docker-based development and production environments.
+
+## Requirements
+
+- Docker
+- Docker Compose
+
+## Installation and development
+
+### Quick start
+
+Clone the repository, create a local environment file, and start the development
+stack:
+
+```bash
+git clone https://github.com/venturaproject/tenders.git
+cd tenders
+cp .env.example .env
+docker compose -f compose.dev.yml up --build
+```
+
+Open [http://localhost:8085](http://localhost:8085) and sign in with the
+development account configured in `.env`.
+
+Stop the stack with:
+
+```bash
+docker compose -f compose.dev.yml down
+```
+
+PostgreSQL data persists in a Docker volume. PostgreSQL and Redis are not
+exposed to the host by the development stack.
+
+### Configuration
+
+Review `.env.example` and update `.env` for your environment. Do not use
+development credentials in a public deployment. `compose.prod.yml` describes a
+production stack behind Nginx and TLS; review all credentials, environment
+variables, and security settings before exposing it.
+
+## Status and security notes
+
+The catalog contains records imported by this application; the API does not
+query third-party services in real time, and the complete PLACSP historical
+archive is not necessarily imported. Review the
+[operations and security guide](doc/operations.md) before deploying publicly.
+
+## Demo
 
 <p align="center">
   <video src="https://github.com/venturaproject/tenders/raw/refs/heads/main/doc/demo-web.mp4" controls preload="metadata" width="100%">
@@ -43,66 +110,37 @@ and detail URL when available.
   </video>
 </p>
 
-The original capture is also included at [`doc/demo.mp4`](doc/demo.mp4). If the video player is unavailable in your Markdown viewer, [watch or download the web-compatible demo](doc/demo-web.mp4).
+The [original capture](doc/demo.mp4) is also included. If your Markdown viewer
+does not support embedded video, [watch or download the web-compatible demo](doc/demo-web.mp4).
 
-### API documentation
+## API
 
-When enabled, the interactive API references are available at:
+External clients can access the stored catalog with OAuth client credentials
+and the `tenders:read` scope. Available endpoints include:
 
-- [`/api/docs`](http://localhost:8085/api/docs) — Scalar, the recommended modern
-  documentation and request client.
-- [`/api/swagger`](http://localhost:8085/api/swagger) — Swagger UI.
-- [`/api/openapi.json`](http://localhost:8085/api/openapi.json) — OpenAPI
-  specification for tools and client generation.
+- `GET /api/v1/tenders` — paginated search, with `published_on`,
+  `published_from`, `published_to`, `max_amount`, and `q` filters.
+- `GET /api/v1/tenders/{tender_key}` — tender details using the stable
+  `source:source_id` key.
+- `GET /api/v1/tenders/overview` — catalog totals and source breakdown.
 
-API docs are disabled in production by default and can be controlled with
-`ENABLE_API_DOCS`. See the [external API guide](doc/api.md) for authentication,
-endpoints, and links to related architecture and security guidance.
-
-## Development
-
-### Quick start
-
-Requires Docker and Docker Compose:
-
-```bash
-cp .env.example .env
-docker compose -f compose.dev.yml up --build
-```
-
-Open [http://localhost:8085](http://localhost:8085) and sign in with the
-development account configured in `.env`. PostgreSQL and Redis are not exposed
-to the host. Stop the environment with:
-
-```bash
-docker compose -f compose.dev.yml down
-```
-
-PostgreSQL data persists in a Docker volume. `compose.prod.yml` describes a
-production deployment behind Nginx and TLS. Replace credentials and review the
-environment variables before exposing it.
+When enabled, the interactive API references are available at
+[`/api/docs`](http://localhost:8085/api/docs) (Scalar),
+[`/api/swagger`](http://localhost:8085/api/swagger) (Swagger UI), and
+[`/api/openapi.json`](http://localhost:8085/api/openapi.json). API docs are
+disabled in production by default and controlled with `ENABLE_API_DOCS`.
+See the [external API guide](doc/api.md) for authentication and endpoint details.
 
 ## Documentation
 
-- [External API guide](doc/api.md) — OAuth access, tender endpoints, interactive
-  docs, and related documentation.
 - [Technical documentation index](doc/README.md) — architecture, design
   principles, backend, frontend, and operations.
-- [Operations and security](doc/operations.md) — deployment configuration,
-  security boundaries, and maintenance.
+- [System architecture](doc/architecture.md)
+- [Backend](doc/backend.md)
+- [Frontend](doc/frontend.md)
+- [Operations and security](doc/operations.md)
+- [External API guide](doc/api.md)
 
-## Repository layout
+## License
 
-- `frontend/` — React/Vite administration panel.
-- `backend/` — Rust API and official Atom feed synchronization.
-- `infrastructure/` — Dockerfiles and Nginx configuration.
-- `compose.dev.yml` / `compose.prod.yml` — development and production stacks.
-
-## Planned work
-
-1. Add official procurement source filters for date, CPV, territory, and
-   estimated value.
-2. Persist tender records and trace them to source notices and documents.
-3. Download and extract tender documents, including OCR for scanned files.
-4. Produce structured analysis with citations and source page references.
-5. Add result views, tender details, alerts, and export.
+Tenders is licensed under the [GNU Affero General Public License v3.0](LICENSE).
