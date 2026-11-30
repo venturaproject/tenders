@@ -8,6 +8,7 @@
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-09c9eb?style=flat-square)](https://venturaproject.github.io/tenders/)
 [![OpenAPI](https://img.shields.io/badge/API-OpenAPI-1bd9c2?style=flat-square)](doc/api.md)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg)](LICENSE)
 
 Tenders is a workspace for discovering Spanish public-sector technology tenders.
 It combines a Rust API, a React administration panel, and Docker-based
