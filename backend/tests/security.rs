@@ -64,3 +64,35 @@ async fn invalid_api_key_is_rejected() {
         .await;
     assert_eq!(r.status, StatusCode::UNAUTHORIZED);
 }
+
+#[tokio::test]
+async fn forwarded_for_cannot_bypass_login_limit_when_proxy_ip_is_set() {
+    let mut app = TestApp::new();
+    for index in 0..5 {
+        let response = app
+            .json_with(
+                "POST",
+                "/api/v1/auth/login",
+                &[
+                    ("x-real-ip", "198.51.100.20"),
+                    ("x-forwarded-for", &format!("203.0.113.{index}")),
+                ],
+                json!({ "login": "nobody@example.test", "password": "invalid" }),
+            )
+            .await;
+        assert_eq!(response.status, StatusCode::UNAUTHORIZED);
+    }
+
+    let blocked = app
+        .json_with(
+            "POST",
+            "/api/v1/auth/login",
+            &[
+                ("x-real-ip", "198.51.100.20"),
+                ("x-forwarded-for", "203.0.113.200"),
+            ],
+            json!({ "login": "nobody@example.test", "password": "invalid" }),
+        )
+        .await;
+    assert_eq!(blocked.status, StatusCode::TOO_MANY_REQUESTS);
+}

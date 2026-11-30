@@ -31,6 +31,11 @@ reference lists. Before production:
 - Set `CORS_ALLOWED_ORIGINS` to the application origins actually in use.
 - Enable secure session cookies behind HTTPS; preserve correct forwarded
   headers when terminating TLS upstream.
+- Keep `TRUST_PROXY` disabled unless requests arrive through a trusted reverse
+  proxy that overwrites forwarded-IP headers. The bundled Nginx does so. If an
+  external load balancer sits in front of Nginx, configure Nginx's real-IP
+  module with only that load balancer's trusted address ranges before relying
+  on its client-IP headers.
 - Decide whether OpenAPI docs should be exposed (`ENABLE_API_DOCS`).
 - Configure `MAX_FILE_SIZE_MB`, `MAX_CELLS`, and
   `MAX_UNCOMPRESSED_MB` to fit available memory and workload.
@@ -46,6 +51,9 @@ does not replace an environment-specific deployment review.
   are enforced server-side.
 - Nginx and Axum both apply request/rate controls. Redis-backed rate limits are
   shared when configured; the in-process fallback is not shared across replicas.
+- Production webhook callbacks require HTTPS and DNS results containing only
+  public IP addresses. DNS results are pinned for delivery and redirects are
+  not followed; callbacks to loopback or private-network services are rejected.
 - File inputs are untrusted. Upload limits, archive expansion checks, cell
   limits, format sniffing, and batch path checks reduce resource and traversal
   risks. Keep Nginx's body-size limit aligned with `MAX_FILE_SIZE_MB`.

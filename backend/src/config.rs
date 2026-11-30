@@ -155,7 +155,7 @@ impl Config {
                 .filter(|q| *q > 0),
             trust_proxy: env::var("TRUST_PROXY")
                 .map(|v| !matches!(v.trim().to_lowercase().as_str(), "0" | "false" | "no"))
-                .unwrap_or(true),
+                .unwrap_or(false),
             auth_rate_limit: env::var("AUTH_RATE_LIMIT")
                 .ok()
                 .and_then(|v| {

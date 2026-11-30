@@ -66,6 +66,8 @@ services:
     env_file: .env
     environment:
       RUST_LOG: ${RUST_LOG:-rust_api=info,tower_http=info}
+      # Trust only the bundled Nginx proxy, which overwrites forwarded IP headers.
+      TRUST_PROXY: "true"
       # Point the app at the bundled Postgres / Redis unless .env overrides them.
       DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-tenders}:${POSTGRES_PASSWORD:-tenders}@postgres:5432/${POSTGRES_DB:-tenders}}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}

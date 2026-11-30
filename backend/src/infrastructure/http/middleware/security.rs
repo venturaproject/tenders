@@ -72,24 +72,27 @@ impl FromRequestParts<Arc<AppState>> for ClientIp {
         state: &Arc<AppState>,
     ) -> Result<Self, Self::Rejection> {
         if state.config.trust_proxy {
-            if let Some(fwd) = parts
-                .headers
-                .get("x-forwarded-for")
-                .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.split(',').next())
-                .map(|v| v.trim().to_string())
-                .filter(|v| !v.is_empty())
-            {
-                return Ok(ClientIp(fwd));
-            }
+            // The bundled Nginx proxy overwrites X-Real-IP with the socket
+            // peer address. Prefer it over X-Forwarded-For, which may contain
+            // caller-supplied values unless every proxy in the chain is trusted.
             if let Some(real) = parts
                 .headers
                 .get("x-real-ip")
                 .and_then(|v| v.to_str().ok())
-                .map(str::to_string)
+                .map(|v| v.trim().to_string())
                 .filter(|v| !v.is_empty())
             {
                 return Ok(ClientIp(real));
+            }
+            if let Some(fwd) = parts
+                .headers
+                .get("x-forwarded-for")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.split(',').next_back())
+                .map(str::to_string)
+                .filter(|v| !v.is_empty())
+            {
+                return Ok(ClientIp(fwd.trim().to_string()));
             }
         }
 

@@ -44,7 +44,8 @@ impl Resp {
 impl TestApp {
     pub fn new() -> Self {
         let tmp = tempfile::tempdir().expect("tempdir");
-        let config = rust_api::bootstrap::test_config(tmp.path().to_string_lossy().to_string());
+        let mut config = rust_api::bootstrap::test_config(tmp.path().to_string_lossy().to_string());
+        config.trust_proxy = true;
         Self {
             router: rust_api::bootstrap::build_app(config),
             cookie: None,

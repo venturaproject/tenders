@@ -175,7 +175,7 @@ mod tests {
         .await
         .unwrap();
 
-        let notifier = HttpJobCompletionNotifier::new(None, None);
+        let notifier = HttpJobCompletionNotifier::new(None, None, false);
         let delivered = deliver_pending(&pool, &notifier).await.unwrap();
         let state: (Option<chrono::DateTime<chrono::Utc>>, i32) = sqlx::query_as(
             "SELECT delivered_at, attempt_count FROM job_webhook_outbox WHERE id = $1",
@@ -233,7 +233,7 @@ mod tests {
         .await
         .unwrap();
 
-        let notifier = HttpJobCompletionNotifier::new(None, None);
+        let notifier = HttpJobCompletionNotifier::new(None, None, false);
         let delivered = deliver_pending(&pool, &notifier).await.unwrap();
         let state: (i32, Option<String>, Option<chrono::DateTime<chrono::Utc>>) =
             sqlx::query_as("SELECT attempt_count, last_error, next_attempt_at FROM job_webhook_outbox WHERE id = $1")

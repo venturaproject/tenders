@@ -188,6 +188,7 @@ fn assemble_state(
         crate::infrastructure::webhooks::HttpJobCompletionNotifier::new(
             config.webhook_url.clone(),
             config.webhook_secret.clone(),
+            config.production,
         ),
     );
     let notifier: Arc<dyn crate::application::processing::notifier::JobCompletionNotifier> =

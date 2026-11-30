@@ -39,6 +39,15 @@ pub async fn handle(
             .await?;
     }
 
+    if let Some(webhook_url) = body.webhook_url.as_deref() {
+        crate::infrastructure::webhooks::validate_webhook_target(
+            webhook_url,
+            state.config.production,
+        )
+        .await
+        .map_err(AppError::BadRequest)?;
+    }
+
     let dir = state
         .config
         .resolve_batch_dir(body.path.as_deref())
