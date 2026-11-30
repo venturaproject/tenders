@@ -62,7 +62,9 @@
     .github { color: var(--text); }
     .theme-toggle { background: var(--panel); color: var(--text); font: 11px var(--mono); cursor: pointer; }
     .github:hover, .theme-toggle:hover { border-color: var(--accent); }
-    .hero { padding: 76px 0 58px; }
+    .hero { position: relative; overflow: hidden; padding: 92px 0 76px; }
+    .hero::before { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, black); content: ""; }
+    .hero-grid { position: relative; display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: 50px; }
     .eyebrow, .kicker { display: flex; align-items: center; gap: 10px; color: var(--accent); font: 10px var(--mono); letter-spacing: 1.8px; text-transform: uppercase; }
     .eyebrow::before { width: 22px; height: 1px; background: var(--accent); content: ""; }
     h1 { max-width: 860px; margin: 20px 0 16px; font-size: clamp(42px, 7vw, 76px); line-height: 1.02; letter-spacing: -.07em; }
@@ -72,8 +74,9 @@
     .button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 17px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; font-weight: 800; transition: transform .15s, border-color .15s; }
     .button:hover { transform: translateY(-2px); border-color: var(--accent); }
     .primary { border-color: var(--accent); background: var(--accent); color: #04131b; }
-    .banner { overflow: hidden; margin-top: 45px; border: 1px solid var(--line); border-radius: 9px; background: #020b12; box-shadow: 0 28px 90px #0006; }
-    .banner img { display: block; width: 100%; height: auto; }
+    .preview { position: relative; }
+    .preview img { display: block; width: 100%; height: auto; border: 1px solid var(--accent); border-radius: 9px; box-shadow: 0 25px 90px #00c9eb20; }
+    .preview::after { position: absolute; z-index: -1; inset: -12px; border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent); border-radius: 15px; content: ""; }
     .strip { border-block: 1px solid var(--line); padding: 18px 0; }
     .strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 22px; color: var(--muted); font: 10px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
     .strip strong { color: var(--text); font-weight: 500; }
@@ -107,7 +110,9 @@
       .wrap { width: min(100% - 36px, 1160px); }
       .links { gap: 10px; }
       .links > a:not(.github) { display: none; }
-      .hero { padding-top: 56px; }
+      .hero { padding: 62px 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 35px; }
+      .preview { max-width: 600px; }
       .section-head { display: block; }
       .section-note { margin-top: 13px; }
       .grid, .docs { grid-template-columns: 1fr; }
@@ -125,7 +130,7 @@
 <body>
   <header>
     <nav class="wrap nav" aria-label="Main navigation">
-      <a class="brand" href="#top" aria-label="Tenders home"><span class="brand-mark" aria-hidden="true">⌂</span>tenders</a>
+      <a class="brand" href="#top" aria-label="Tenders home"><span class="brand-mark" aria-hidden="true">T</span>tenders</a>
       <div class="links">
         <a href="#features">Features</a>
         <a href="#architecture">Architecture</a>
@@ -138,17 +143,19 @@
   </header>
   <main id="top">
     <section class="hero">
-      <div class="wrap">
-        <div class="eyebrow">Public procurement intelligence</div>
-        <h1>Discover and analyze<br>Spanish <span>public tenders.</span></h1>
-        <p class="lead">A workspace to find, manage, and analyze technology tenders from Spain's public sector. Browse official PLACSP and aggregated-platform records with their original source identity and provenance intact.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Get started ↗</a>
-          <a class="button" href="#demo">Watch the demo</a>
-          <a class="button" href="https://github.com/venturaproject/tenders/tree/main/doc">Explore technical docs</a>
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Public procurement · self-hosted</div>
+          <h1>Find your next tender.<br>Discover <span>public opportunities.</span></h1>
+          <p class="lead">A workspace to discover, manage, and analyze technology tenders from Spain's public sector. Search official PLACSP and aggregated-platform records while preserving their source identity and provenance.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Get started ↗</a>
+            <a class="button" href="#demo">Watch the demo</a>
+            <a class="button" href="https://github.com/venturaproject/tenders/tree/main/doc">Explore technical docs</a>
+          </div>
         </div>
-        <div class="banner">
-          <img src="header-public.png" alt="Tenders public procurement intelligence dashboard and platform overview">
+        <div class="preview">
+          <img src="preview.png" alt="Tenders dashboard preview showing recent procurements, estimated value, and Spanish regions">
         </div>
       </div>
     </section>
@@ -196,7 +203,7 @@
           <p class="section-note">A walkthrough of the current application and its tender discovery workflow.</p>
         </div>
         <div class="demo-frame">
-          <video controls preload="metadata" poster="header-public.png" playsinline>
+          <video controls preload="metadata" poster="preview.png" playsinline>
             <source src="demo-web.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="demo-web.mp4">Download the demo</a>.
           </video>
