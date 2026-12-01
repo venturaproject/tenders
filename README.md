@@ -106,14 +106,12 @@ archive is not necessarily imported. Review the
 
 ## Demo
 
-<p align="center">
-  <video src="https://github.com/venturaproject/tenders/raw/refs/heads/main/doc/demo-web.mp4" controls preload="metadata" width="100%">
-    <a href="https://github.com/venturaproject/tenders/blob/main/doc/demo-web.mp4">Watch or download the Tenders demo</a>
-  </video>
-</p>
+<video controls preload="metadata" width="100%">
+  <source src="https://raw.githubusercontent.com/venturaproject/tenders/main/doc/demo-web.mp4" type="video/mp4">
+  Your Markdown viewer cannot play embedded video.
+</video>
 
-The [original capture](doc/demo.mp4) is also included. If your Markdown viewer
-does not support embedded video, [watch or download the web-compatible demo](doc/demo-web.mp4).
+[Download the demo](doc/demo-web.mp4) · [Original capture](doc/demo.mp4)
 
 ## API
 
