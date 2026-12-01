@@ -23,7 +23,6 @@ development and production environments.
   - [Requirements](#requirements)
   - [Quick start](#quick-start)
   - [Configuration](#configuration)
-- [Demo](#demo)
 - [API](#api)
 - [MCP integration](#mcp-integration)
 - [Documentation](#documentation)
@@ -103,12 +102,6 @@ The catalog contains records imported by this application; the API does not
 query third-party services in real time, and the complete PLACSP historical
 archive is not necessarily imported. Review the
 [operations and security guide](doc/operations.md) before deploying publicly.
-
-## Demo
-
-[![Watch the Tenders demo](doc/preview.png)](https://github.com/venturaproject/tenders/blob/main/doc/demo-web.mp4)
-
-[Download the web-compatible demo](doc/demo-web.mp4) · [Original capture](doc/demo.mp4)
 
 ## API
 
