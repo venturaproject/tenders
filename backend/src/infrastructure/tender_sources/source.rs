@@ -112,10 +112,11 @@ impl EntryBuilder {
             }
             "TaxExclusiveAmount" => self.tender.amount_without_vat_eur = value.parse().ok(),
             "TotalAmount" => self.tender.amount_with_vat_eur = value.parse().ok(),
-            "ItemClassificationCode" if has("RequiredCommodityClassification") => {
-                if !self.tender.cpv_codes.iter().any(|cpv| cpv == value) {
-                    self.tender.cpv_codes.push(value.to_owned());
-                }
+            "ItemClassificationCode"
+                if has("RequiredCommodityClassification")
+                    && !self.tender.cpv_codes.iter().any(|cpv| cpv == value) =>
+            {
+                self.tender.cpv_codes.push(value.to_owned());
             }
             "EndDate" if has("TenderSubmissionDeadlinePeriod") => {
                 self.tender.submission_deadline = Some(value.to_owned())

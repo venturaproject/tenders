@@ -7,14 +7,39 @@ use crate::core::errors::CoreResult;
 
 use super::providers::TenderSourceAdapter;
 
+/// Identity that requested a manual sync. OAuth clients are deliberately not
+/// represented as dashboard users.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ManualSyncRequester {
+    User(Uuid),
+    ApiClient(Uuid),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct ManualSyncJob {
     pub id: Uuid,
 }
 
+#[derive(Clone, Debug)]
+pub struct ManualSyncJobStatus {
+    pub id: Uuid,
+    pub status: String,
+    pub requested_at: chrono::DateTime<chrono::Utc>,
+    pub started_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub tenders_processed: Option<i32>,
+    /// Only returned to the dashboard user who requested the sync.
+    pub error: Option<String>,
+}
+
 #[async_trait]
 pub trait ManualSyncQueue: Send + Sync {
-    async fn enqueue(&self, user_id: Uuid) -> CoreResult<Uuid>;
+    async fn enqueue(&self, requester: ManualSyncRequester) -> CoreResult<Uuid>;
+    async fn find_for_requester(
+        &self,
+        id: Uuid,
+        requester: ManualSyncRequester,
+    ) -> CoreResult<Option<ManualSyncJobStatus>>;
     async fn claim_next(&self) -> CoreResult<Option<ManualSyncJob>>;
     async fn retry(&self, id: Uuid) -> CoreResult<()>;
     async fn complete(&self, id: Uuid, result: Result<usize, String>) -> CoreResult<()>;
@@ -45,8 +70,16 @@ impl ManualTenderSyncService {
         }
     }
 
-    pub async fn enqueue(&self, user_id: Uuid) -> CoreResult<Uuid> {
-        self.queue.enqueue(user_id).await
+    pub async fn enqueue(&self, requester: ManualSyncRequester) -> CoreResult<Uuid> {
+        self.queue.enqueue(requester).await
+    }
+
+    pub async fn find_for_requester(
+        &self,
+        id: Uuid,
+        requester: ManualSyncRequester,
+    ) -> CoreResult<Option<ManualSyncJobStatus>> {
+        self.queue.find_for_requester(id, requester).await
     }
 
     /// Claims and processes at most one durable request. Returns `false` if

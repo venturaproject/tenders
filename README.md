@@ -25,6 +25,7 @@ development and production environments.
   - [Configuration](#configuration)
 - [Demo](#demo)
 - [API](#api)
+- [MCP integration](#mcp-integration)
 - [Documentation](#documentation)
 - [Status and security notes](#status-and-security-notes)
 - [License](#license)
@@ -55,6 +56,8 @@ request flows.
 - Provides an authenticated React administration panel backed by a Rust API.
 - Exposes the stored catalog to external clients through OAuth client
   credentials.
+- Provides a local MCP adapter for compatible AI agents, with optional,
+  separately authorized tender synchronization.
 - Includes Docker-based development and production environments.
 
 ## Requirements
@@ -130,6 +133,24 @@ When enabled, the interactive API references are available at
 disabled in production by default and controlled with `ENABLE_API_DOCS`.
 See the [external API guide](doc/api.md) for authentication and endpoint details.
 
+## MCP integration
+
+Connect an MCP-compatible agent through the local `server mcp` stdio adapter.
+It reuses the authenticated Tenders API and exposes:
+
+- `search_tenders`, `get_tender`, and `tender_overview` for catalog queries.
+- `request_tender_sync` and `tender_sync_status` for optional background sync.
+
+Create a dedicated OAuth API client with `tenders:read` for queries. To allow
+synchronization, also grant `tenders:sync` and set
+`TENDERS_MCP_ENABLE_SYNC=true` in the agent's MCP server environment. Sync
+requests are queued; they do not run inside the MCP request. Keep the client
+secret in the agent's protected environment/secret store, not in committed
+configuration.
+
+See the [MCP setup guide](doc/mcp.md) for configuration examples, build
+instructions, and security details.
+
 ## Documentation
 
 - [Technical documentation index](doc/README.md) — architecture, design
@@ -139,6 +160,7 @@ See the [external API guide](doc/api.md) for authentication and endpoint details
 - [Frontend](doc/frontend.md)
 - [Operations and security](doc/operations.md)
 - [External API guide](doc/api.md)
+- [MCP server](doc/mcp.md)
 
 ## License
 

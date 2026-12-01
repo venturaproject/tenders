@@ -79,7 +79,7 @@ pub fn build(state: Arc<AppState>) -> Router {
         .route("/api/tenders", get(tender_queries::list))
         .route("/api/tenders/export", post(tenders::export))
         .route("/api/tenders/overview", get(tender_queries::overview))
-        // External, read-only catalog API (OAuth bearer + `tenders:read`).
+        // External catalog query API (OAuth bearer + `tenders:read`).
         .route("/api/v1/tenders", get(tender_api::list))
         .route("/api/v1/tenders/overview", get(tender_api::overview))
         .route("/api/v1/tenders/:tender_key", get(tender_api::show))
@@ -94,7 +94,9 @@ pub fn build(state: Arc<AppState>) -> Router {
             get(application_settings::show).put(application_settings::update),
         )
         .route("/api/v1/tender-sync", get(tender_sync::list))
+        // Manual sync commands are admin-session or OAuth + `tenders:sync`.
         .route("/api/v1/tender-sync/run", post(tender_sync::run))
+        .route("/api/v1/tender-sync/jobs/:id", get(tender_sync::job_status))
         .route("/api/v1/webhook-outbox", get(webhook_outbox::list))
         .route(
             "/api/v1/webhook-outbox/:id/retry",

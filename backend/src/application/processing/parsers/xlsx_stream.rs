@@ -123,11 +123,12 @@ fn resolve_sheet_path(zip: &mut Zip, index: usize) -> Result<String, String> {
     let mut rr = Reader::from_str(&rels);
     loop {
         match rr.read_event() {
-            Ok(Event::Start(e)) | Ok(Event::Empty(e)) if e.name().0 == "Relationship" => {
-                if attr(&e, "Id").as_deref() == Some(rid.as_str()) {
-                    let target = attr(&e, "Target").ok_or("relationship has no Target")?;
-                    return Ok(normalise_target(&target));
-                }
+            Ok(Event::Start(e)) | Ok(Event::Empty(e))
+                if e.name().0 == "Relationship"
+                    && attr(&e, "Id").as_deref() == Some(rid.as_str()) =>
+            {
+                let target = attr(&e, "Target").ok_or("relationship has no Target")?;
+                return Ok(normalise_target(&target));
             }
             Ok(Event::Eof) => break,
             Err(e) => return Err(format!("workbook.xml.rels: {e}")),

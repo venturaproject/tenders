@@ -4,7 +4,9 @@ use async_trait::async_trait;
 use sqlx::{FromRow, PgPool};
 
 use crate::{
-    application::tenders::manual_sync::{ManualSyncJob, ManualSyncQueue, TenderSyncRunner},
+    application::tenders::manual_sync::{
+        ManualSyncJob, ManualSyncJobStatus, ManualSyncQueue, ManualSyncRequester, TenderSyncRunner,
+    },
     application::tenders::workspace::{SavedSearchFilters, SavedTenderSearch, matches_new_tender},
     application::tenders::{providers::TenderSourceAdapter, sync::sync_once},
     domain::tenders::{
@@ -266,17 +268,91 @@ impl TenderSyncRepository for PgTenderSyncRepository {
 
 #[async_trait]
 impl ManualSyncQueue for PgTenderSyncRepository {
-    async fn enqueue(&self, user_id: uuid::Uuid) -> AppResult<uuid::Uuid> {
+    async fn enqueue(&self, requester: ManualSyncRequester) -> AppResult<uuid::Uuid> {
+        let (user_id, api_client_id) = requester_columns(requester);
+        let mut transaction = self.pool.begin().await.map_err(anyhow::Error::from)?;
+        let lock_key = match requester {
+            ManualSyncRequester::User(id) => format!("tender-sync:user:{id}"),
+            ManualSyncRequester::ApiClient(id) => format!("tender-sync:client:{id}"),
+        };
+        // Serialize requests from the same actor across API replicas. This
+        // deduplicates active requests without imposing a migration-time unique
+        // index over any legacy queued jobs.
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+            .bind(lock_key)
+            .execute(&mut *transaction)
+            .await
+            .map_err(anyhow::Error::from)?;
+        let existing = match requester {
+            ManualSyncRequester::User(user_id) => {
+                sqlx::query_scalar::<_, uuid::Uuid>(
+                    "SELECT id FROM manual_tender_sync_jobs WHERE user_id = $1 AND status IN ('queued', 'running') ORDER BY requested_at LIMIT 1",
+                )
+                .bind(user_id)
+                .fetch_optional(&mut *transaction)
+                .await
+            }
+            ManualSyncRequester::ApiClient(client_id) => {
+                sqlx::query_scalar::<_, uuid::Uuid>(
+                    "SELECT id FROM manual_tender_sync_jobs WHERE api_client_id = $1 AND status IN ('queued', 'running') ORDER BY requested_at LIMIT 1",
+                )
+                .bind(client_id)
+                .fetch_optional(&mut *transaction)
+                .await
+            }
+        }
+        .map_err(anyhow::Error::from)?;
+        if let Some(id) = existing {
+            transaction.commit().await.map_err(anyhow::Error::from)?;
+            return Ok(id);
+        }
+
         let id = uuid::Uuid::new_v4();
         sqlx::query(
-            "INSERT INTO manual_tender_sync_jobs (id, user_id, status) VALUES ($1, $2, 'queued')",
+            r#"INSERT INTO manual_tender_sync_jobs (id, user_id, api_client_id, status)
+               VALUES ($1, $2, $3, 'queued')"#,
         )
         .bind(id)
         .bind(user_id)
-        .execute(&self.pool)
+        .bind(api_client_id)
+        .execute(&mut *transaction)
         .await
         .map_err(anyhow::Error::from)?;
+        transaction.commit().await.map_err(anyhow::Error::from)?;
         Ok(id)
+    }
+
+    async fn find_for_requester(
+        &self,
+        id: uuid::Uuid,
+        requester: ManualSyncRequester,
+    ) -> AppResult<Option<ManualSyncJobStatus>> {
+        let row = match requester {
+            ManualSyncRequester::User(user_id) => {
+                sqlx::query_as::<_, ManualSyncJobStatusRow>(
+                    r#"SELECT id, status, requested_at, started_at, finished_at,
+                              tenders_processed, error
+                       FROM manual_tender_sync_jobs WHERE id = $1 AND user_id = $2"#,
+                )
+                .bind(id)
+                .bind(user_id)
+                .fetch_optional(&self.pool)
+                .await
+            }
+            ManualSyncRequester::ApiClient(client_id) => {
+                sqlx::query_as::<_, ManualSyncJobStatusRow>(
+                    r#"SELECT id, status, requested_at, started_at, finished_at,
+                              tenders_processed, NULL::text AS error
+                       FROM manual_tender_sync_jobs WHERE id = $1 AND api_client_id = $2"#,
+                )
+                .bind(id)
+                .bind(client_id)
+                .fetch_optional(&self.pool)
+                .await
+            }
+        }
+        .map_err(anyhow::Error::from)?;
+        Ok(row.map(Into::into))
     }
 
     async fn claim_next(&self) -> AppResult<Option<ManualSyncJob>> {
@@ -338,7 +414,7 @@ impl ManualSyncQueue for PgTenderSyncRepository {
             Err(error) => ("failed", None, Some(error), "error"),
         };
         let mut transaction = self.pool.begin().await.map_err(anyhow::Error::from)?;
-        let user_id = sqlx::query_scalar::<_, uuid::Uuid>(
+        let user_id = sqlx::query_scalar::<_, Option<uuid::Uuid>>(
             r#"UPDATE manual_tender_sync_jobs
                SET status = $2, finished_at = now(), tenders_processed = $3, error = $4
                WHERE id = $1
@@ -351,25 +427,59 @@ impl ManualSyncQueue for PgTenderSyncRepository {
         .fetch_one(&mut *transaction)
         .await
         .map_err(anyhow::Error::from)?;
-        let data = serde_json::json!({
-            "kind": "tender_sync",
-            "status": status,
-            "tenders_processed": count,
-        });
-        sqlx::query(
-            r#"INSERT INTO tender_notifications
-               (id, user_id, title, message, type_color, notification_data)
-               VALUES ($1, $2, 'Tender synchronization', 'Manual tender synchronization finished', $3, $4)"#,
-        )
-        .bind(uuid::Uuid::new_v4())
-        .bind(user_id)
-        .bind(color)
-        .bind(data)
-        .execute(&mut *transaction)
-        .await
-        .map_err(anyhow::Error::from)?;
+        if let Some(user_id) = user_id {
+            let data = serde_json::json!({
+                "kind": "tender_sync",
+                "status": status,
+                "tenders_processed": count,
+            });
+            sqlx::query(
+                r#"INSERT INTO tender_notifications
+                   (id, user_id, title, message, type_color, notification_data)
+                   VALUES ($1, $2, 'Tender synchronization', 'Manual tender synchronization finished', $3, $4)"#,
+            )
+            .bind(uuid::Uuid::new_v4())
+            .bind(user_id)
+            .bind(color)
+            .bind(data)
+            .execute(&mut *transaction)
+            .await
+            .map_err(anyhow::Error::from)?;
+        }
         transaction.commit().await.map_err(anyhow::Error::from)?;
         Ok(())
+    }
+}
+
+#[derive(FromRow)]
+struct ManualSyncJobStatusRow {
+    id: uuid::Uuid,
+    status: String,
+    requested_at: chrono::DateTime<chrono::Utc>,
+    started_at: Option<chrono::DateTime<chrono::Utc>>,
+    finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    tenders_processed: Option<i32>,
+    error: Option<String>,
+}
+
+impl From<ManualSyncJobStatusRow> for ManualSyncJobStatus {
+    fn from(row: ManualSyncJobStatusRow) -> Self {
+        Self {
+            id: row.id,
+            status: row.status,
+            requested_at: row.requested_at,
+            started_at: row.started_at,
+            finished_at: row.finished_at,
+            tenders_processed: row.tenders_processed,
+            error: row.error,
+        }
+    }
+}
+
+fn requester_columns(requester: ManualSyncRequester) -> (Option<uuid::Uuid>, Option<uuid::Uuid>) {
+    match requester {
+        ManualSyncRequester::User(id) => (Some(id), None),
+        ManualSyncRequester::ApiClient(id) => (None, Some(id)),
     }
 }
 
@@ -432,6 +542,20 @@ async fn insert_notification(
 mod tests {
     use super::*;
     use crate::application::tenders::queries::{TenderReadRepository, TenderSearchQuery};
+
+    #[test]
+    fn manual_sync_requesters_keep_user_and_client_identities_distinct() {
+        let user_id = uuid::Uuid::new_v4();
+        let client_id = uuid::Uuid::new_v4();
+        assert_eq!(
+            requester_columns(ManualSyncRequester::User(user_id)),
+            (Some(user_id), None)
+        );
+        assert_eq!(
+            requester_columns(ManualSyncRequester::ApiClient(client_id)),
+            (None, Some(client_id))
+        );
+    }
 
     #[tokio::test]
     async fn periodic_sync_skips_when_another_replica_holds_the_lease() {

@@ -28,8 +28,9 @@ enable it only when appropriate for the deployment.
 ## Authentication and authorization
 
 External consumers authenticate with OAuth client credentials. An administrator
-creates and manages clients in the application; each client must have the
-`tenders:read` scope to call the tender endpoints.
+creates and manages clients in the application. `tenders:read` grants read-only
+catalog access; manual synchronization requires the separate `tenders:sync`
+scope.
 
 1. Request an access token from `POST /api/ext/auth/token` with `client_id` and
    `client_secret`.
@@ -37,9 +38,11 @@ creates and manages clients in the application; each client must have the
 3. Request a new token when the access token expires. The refresh endpoint is
    `POST /api/ext/auth/refresh`.
 
-These tender endpoints are restricted to managed OAuth clients: browser sessions
-and service API keys cannot substitute for the client scope. Access is
-read-only.
+Catalog query endpoints are restricted to managed OAuth clients: browser
+sessions and service API keys cannot substitute for the client scope.
+Synchronization commands accept either an admin session or a managed OAuth
+client with `tenders:sync`; the command enqueues background work and does not
+run the import in the HTTP request.
 
 For the wider identity model, see [Identity and access paths](architecture.md#identity-and-access-paths)
 and [Security boundaries](operations.md#security-boundaries).
@@ -51,6 +54,8 @@ and [Security boundaries](operations.md#security-boundaries).
 | `GET` | `/api/v1/tenders` | Search and paginate the stored tender catalog. |
 | `GET` | `/api/v1/tenders/{tender_key}` | Fetch one tender by its stable key. |
 | `GET` | `/api/v1/tenders/overview` | Read catalog totals and source counts. |
+| `POST` | `/api/v1/tender-sync/run` | Enqueue an immediate sync (`tenders:sync`). |
+| `GET` | `/api/v1/tender-sync/jobs/{id}` | Read the status of a job requested by this actor (`tenders:sync`). |
 
 Search supports `published_on`, `published_from`, `published_to`, `max_amount`,
 `q`, `include_total`, `limit`, and `offset`. Page size defaults to 50 and is

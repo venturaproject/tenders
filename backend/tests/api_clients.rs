@@ -34,6 +34,22 @@ async fn token(app: &mut TestApp, client_id: &str, secret: &str) -> Resp2 {
     }
 }
 
+async fn post_bearer_json(
+    app: &mut TestApp,
+    path: &str,
+    access_token: &str,
+    body: serde_json::Value,
+) -> common::Resp {
+    let authorization = format!("Bearer {access_token}");
+    app.json_with(
+        "POST",
+        path,
+        &[("authorization", authorization.as_str())],
+        body,
+    )
+    .await
+}
+
 struct Resp2 {
     status: StatusCode,
     access: Option<String>,
@@ -167,6 +183,61 @@ async fn external_tender_api_rejects_sessions_and_service_keys() {
             .await
             .status,
         StatusCode::FORBIDDEN
+    );
+}
+
+#[tokio::test]
+async fn manual_tender_sync_requires_its_dedicated_scope() {
+    let mut app = TestApp::new();
+    app.login_admin().await;
+    let (_read_id, read_client_id, read_secret) =
+        new_client(&mut app, json!(["tenders:read"])).await;
+    let (_sync_id, sync_client_id, sync_secret) =
+        new_client(&mut app, json!(["tenders:sync"])).await;
+    app.logout_local();
+
+    let read_access = token(&mut app, &read_client_id, &read_secret)
+        .await
+        .access
+        .unwrap();
+    let sync_access = token(&mut app, &sync_client_id, &sync_secret)
+        .await
+        .access
+        .unwrap();
+
+    // Read permission does not imply the synchronization command.
+    assert_eq!(
+        post_bearer_json(&mut app, "/api/v1/tender-sync/run", &read_access, json!({}),)
+            .await
+            .status,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        app.get_bearer(
+            "/api/v1/tender-sync/jobs/00000000-0000-0000-0000-000000000000",
+            &read_access
+        )
+        .await
+        .status,
+        StatusCode::FORBIDDEN
+    );
+
+    // TestApp has no persistent sync queue; 503 proves the dedicated scope
+    // passed authorization and reached the application service boundary.
+    assert_eq!(
+        post_bearer_json(&mut app, "/api/v1/tender-sync/run", &sync_access, json!({}),)
+            .await
+            .status,
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    assert_eq!(
+        app.get_bearer(
+            "/api/v1/tender-sync/jobs/00000000-0000-0000-0000-000000000000",
+            &sync_access
+        )
+        .await
+        .status,
+        StatusCode::SERVICE_UNAVAILABLE
     );
 }
 

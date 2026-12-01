@@ -6,7 +6,8 @@
 ## Runtime and modules
 
 The backend is a Rust 2024 crate (`backend/Cargo.toml`). The `server` binary
-starts the HTTP API by default and also exposes maintenance CLI commands. Axum
+starts the HTTP API by default, exposes maintenance CLI commands, and provides
+the local `server mcp` stdio adapter for authenticated external API clients. Axum
 provides routing and extractors; Tokio runs asynchronous I/O; SQLx is configured
 for Postgres; `utoipa` generates the gated OpenAPI document.
 

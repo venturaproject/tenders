@@ -170,7 +170,9 @@ impl Modify for SecurityAddon {
                         `files:*` client already has it) and is only reachable \
                         when the server has `OCR_LLM_API_KEY` configured. \
                         `tenders:read` grants read-only access to this application's \
-                        own tender catalog at `/api/v1/tenders`.",
+                        own tender catalog at `/api/v1/tenders`; the separate \
+                        `tenders:sync` scope can enqueue and inspect manual catalog \
+                        synchronization jobs.",
     ),
     servers((url = "/", description = "This host")),
     paths(
@@ -198,6 +200,8 @@ impl Modify for SecurityAddon {
         crate::infrastructure::http::handlers::tender_api::list,
         crate::infrastructure::http::handlers::tender_api::show,
         crate::infrastructure::http::handlers::tender_api::overview,
+        crate::infrastructure::http::handlers::tender_sync::run,
+        crate::infrastructure::http::handlers::tender_sync::job_status,
     ),
     components(schemas(
         ParsedFile, ParseOptions, ParseStats, ParseError, Timings, FileFormat,
@@ -209,6 +213,8 @@ impl Modify for SecurityAddon {
         crate::infrastructure::http::handlers::tender_api::TenderApiResponse,
         crate::infrastructure::http::handlers::tender_api::TenderCriterionApiResponse,
         crate::infrastructure::http::handlers::tender_api::TenderDocumentApiResponse,
+        crate::infrastructure::http::handlers::tender_sync::ManualSyncAcceptedResponse,
+        crate::infrastructure::http::handlers::tender_sync::ManualSyncJobResponse,
         crate::application::processing::pdf::info::PdfInfo,
         crate::application::processing::pdf::info::Metadata,
         crate::application::processing::pdf::info::PageSize,
@@ -227,7 +233,7 @@ impl Modify for SecurityAddon {
         (name = "batch", description = "Asynchronous multi-file jobs"),
         (name = "jobs", description = "Job status and downloadable results"),
         (name = "auth", description = "OAuth2 client-credentials for external clients"),
-        (name = "tenders", description = "Read-only access to tenders stored in this application"),
+        (name = "tenders", description = "Read access to tenders stored in this application and separately scoped manual synchronization commands"),
     ),
     modifiers(&SecurityAddon),
 )]

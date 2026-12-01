@@ -9,6 +9,8 @@ complements the setup guide in the repository [README](../README.md).
 - [GitHub Pages landing source](index.html) — standalone static site.
 - [External API](api.md) — OAuth access, tender endpoints, interactive API docs,
   and links to related architecture and security sections.
+- [MCP server](mcp.md) — local stdio server configuration for read-only access
+  from MCP-compatible agents.
 - [System architecture](architecture.md) — components, boundaries, request flow,
   and persistence choices.
 - [Design principles](design-principles.md) — DDD/Clean Architecture rules,

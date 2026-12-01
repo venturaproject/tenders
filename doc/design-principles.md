@@ -196,6 +196,7 @@ exceptions:
 | Query DTOs | Tender search, overview, saved searches, and notifications use typed read models; unrelated processing/API-client projections still use JSON values | Type remaining read ports as their contracts stabilize; keep intentionally dynamic processing rows flexible |
 | Sync history | Sync use case uses `TenderSyncRepository`; the in-process periodic trigger coordinates replicas with a PostgreSQL advisory lease | Move scheduling to a dedicated worker if deployment topology needs independent scaling or schedule control |
 | Provider contract tests | Atom/CODICE parsing, pagination, pagination-loop rejection, page-failure rejection, response-size/page-cap rejection, provenance mapping, source-scoped deduplication, and PostgreSQL collision persistence have tests | Add sanitized snapshots for both official feed variants before enabling another provider |
+| MCP integration | Local stdio adapter uses OAuth client credentials and calls the authenticated tender HTTP API; optional sync uses the existing durable command queue with a distinct requester identity and `tenders:sync` scope | Keep MCP tools as transport adapters over existing query/command endpoints; add behavior through application use cases and API contracts |
 
 Refactor incrementally behind existing API contracts. For each migration, add
 tests before moving behavior and avoid a broad rewrite that changes tender

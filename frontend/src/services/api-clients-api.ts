@@ -44,6 +44,7 @@ export interface CreateApiClientResponse {
 
 export const AVAILABLE_SCOPES = [
   { value: 'tenders:read', label: 'Consultar licitaciones del catálogo' },
+  { value: 'tenders:sync', label: 'Solicitar sincronización del catálogo' },
   { value: 'files:write', label: 'Procesar / transformar / convertir / pipelines / batch' },
   { value: 'files:read',  label: 'Perfilar / validar / comparar / consultar trabajos' },
   { value: 'ocr:read',    label: 'OCR de imagen y extracción de PDF con IA' },

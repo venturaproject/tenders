@@ -20,6 +20,12 @@ async fn openapi_json_is_served_and_describes_the_public_api() {
     assert!(paths.contains_key("/api/v1/tenders"));
     assert!(paths.contains_key("/api/v1/tenders/{tender_key}"));
     assert!(paths.contains_key("/api/v1/tenders/overview"));
+    assert!(paths.contains_key("/api/v1/tender-sync/run"));
+    assert!(paths.contains_key("/api/v1/tender-sync/jobs/{id}"));
+    assert_eq!(
+        paths["/api/v1/tender-sync/run"]["post"]["responses"]["403"]["description"],
+        "Token lacks tenders:sync scope"
+    );
     assert!(
         res.json["components"]["schemas"]["TenderApiResponse"]["properties"]["tender_key"]
             .is_object()

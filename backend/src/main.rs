@@ -26,6 +26,8 @@ enum Command {
         #[command(subcommand)]
         action: JobsAction,
     },
+    /// Run the local, stdio-based MCP server for external Tenders API clients.
+    Mcp,
 }
 
 #[derive(Subcommand)]
@@ -47,6 +49,7 @@ async fn main() {
     dotenvy::dotenv().ok();
 
     tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| "rust_api=info,tower_http=info".parse().expect("filter")),
@@ -64,6 +67,12 @@ async fn main() {
         } => {
             if let Err(e) = prune_jobs(config, days, dry_run).await {
                 eprintln!("prune failed: {e:#}");
+                std::process::exit(1);
+            }
+        }
+        Command::Mcp => {
+            if let Err(error) = rust_api::infrastructure::mcp::run_stdio_from_env().await {
+                eprintln!("MCP server failed: {error:#}");
                 std::process::exit(1);
             }
         }
