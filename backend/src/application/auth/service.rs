@@ -4,8 +4,8 @@ use argon2::{
     Argon2,
     password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
 };
-use chrono::{Duration, Utc};
 use rand::{Rng, distributions::Alphanumeric};
+use time::{Duration, OffsetDateTime};
 
 use uuid::Uuid;
 
@@ -17,6 +17,7 @@ use crate::domain::auth::{
 
 /// Session lifetime. Kept simple: a fixed TTL, no sliding refresh.
 const SESSION_TTL_HOURS: i64 = 24 * 7;
+pub const MAX_PASSWORD_BYTES: usize = 128;
 
 pub struct AuthService {
     pub users: Arc<dyn UserRepository>,
@@ -31,6 +32,10 @@ impl AuthService {
     /// Verify credentials and open a new session. Returns the user and the
     /// opaque session token to hand back as a cookie.
     pub async fn login(&self, email: &str, password: &str) -> CoreResult<(User, String)> {
+        if password.len() > MAX_PASSWORD_BYTES {
+            let _ = verify_password("oversized-password", dummy_hash());
+            return Err(CoreError::Unauthorized);
+        }
         let user = self
             .users
             .find_by_email(&email.trim().to_lowercase())
@@ -52,7 +57,7 @@ impl AuthService {
             }
         };
 
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         let session = Session {
             token: random_token(48),
             user_id: user.id,
@@ -73,7 +78,7 @@ impl AuthService {
             .await?
             .ok_or(CoreError::Unauthorized)?;
 
-        if session.is_expired(Utc::now()) {
+        if session.is_expired(OffsetDateTime::now_utc()) {
             let _ = self.sessions.delete(token).await;
             return Err(CoreError::Unauthorized);
         }

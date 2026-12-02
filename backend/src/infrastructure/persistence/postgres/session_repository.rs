@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use chrono::Utc;
 use sqlx::{PgPool, Row};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::domain::auth::{entities::Session, repository::SessionRepository};
@@ -57,7 +57,7 @@ impl SessionRepository for PgSessionRepository {
             created_at: row.get("created_at"),
             expires_at: row.get("expires_at"),
         };
-        if session.is_expired(Utc::now()) {
+        if session.is_expired(OffsetDateTime::now_utc()) {
             let _ = self.delete(token).await;
             return Ok(None);
         }

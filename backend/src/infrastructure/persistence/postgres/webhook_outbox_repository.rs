@@ -24,7 +24,7 @@ struct FailedWebhookRow {
     aggregate_id: Uuid,
     attempt_count: i32,
     last_error: Option<String>,
-    created_at: chrono::DateTime<chrono::Utc>,
+    created_at: time::OffsetDateTime,
 }
 
 #[async_trait]

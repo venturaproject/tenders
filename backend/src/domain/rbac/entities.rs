@@ -5,7 +5,7 @@
 //! [`crate::domain::auth::entities::Role`]; this module is not an enforcement
 //! point.
 
-use chrono::{DateTime, Utc};
+use time::OffsetDateTime;
 
 #[derive(Debug, Clone)]
 pub struct Permission {
@@ -13,7 +13,7 @@ pub struct Permission {
     pub name: String,
     pub guard_name: String,
     pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: OffsetDateTime,
 }
 
 #[derive(Debug, Clone)]
@@ -23,5 +23,5 @@ pub struct Role {
     pub guard_name: String,
     pub description: Option<String>,
     pub permission_ids: Vec<u32>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: OffsetDateTime,
 }

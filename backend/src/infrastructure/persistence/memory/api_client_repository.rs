@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use chrono::Utc;
 use dashmap::DashMap;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::domain::api_client::{
@@ -89,10 +89,10 @@ impl MemoryClientTokenRepository {
     }
 
     fn prune_expired(&self) {
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         // Keep consumed tokens around for a day so a replayed one is still
         // recognisable as reuse rather than silently "unknown".
-        let grace = chrono::Duration::days(1);
+        let grace = time::Duration::days(1);
         self.by_access.retain(|_, t| {
             t.refresh_expires_at > now && t.consumed_at.is_none_or(|c| now - c < grace)
         });
@@ -117,7 +117,7 @@ impl ClientTokenRepository for MemoryClientTokenRepository {
         let Some(token) = self.by_access.get(hash).map(|t| t.clone()) else {
             return Ok(None);
         };
-        if token.access_expires_at <= Utc::now() {
+        if token.access_expires_at <= OffsetDateTime::now_utc() {
             return Ok(None);
         }
         Ok(Some(token))
@@ -139,10 +139,10 @@ impl ClientTokenRepository for MemoryClientTokenRepository {
         if entry.consumed_at.is_some() {
             return Ok(RefreshOutcome::Reused(entry.client_id));
         }
-        if entry.refresh_expires_at <= Utc::now() {
+        if entry.refresh_expires_at <= OffsetDateTime::now_utc() {
             return Ok(RefreshOutcome::Unknown);
         }
-        entry.consumed_at = Some(Utc::now());
+        entry.consumed_at = Some(OffsetDateTime::now_utc());
         Ok(RefreshOutcome::Fresh(Box::new(entry.clone())))
     }
 

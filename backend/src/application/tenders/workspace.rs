@@ -3,8 +3,8 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::domain::tenders::entities::Tender;
@@ -32,8 +32,10 @@ pub struct SavedTenderSearch {
     pub name: String,
     pub filters: SavedSearchFilters,
     pub alerts_enabled: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    pub updated_at: OffsetDateTime,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -42,8 +44,10 @@ pub struct TenderNotification {
     pub title: String,
     pub message: String,
     pub detail_url: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub read_at: Option<DateTime<Utc>>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub read_at: Option<OffsetDateTime>,
     pub type_color: String,
     #[serde(default)]
     pub notification_data: serde_json::Value,
@@ -156,7 +160,7 @@ impl TenderWorkspaceService {
 fn validate_saved_search<'a>(name: &'a str, filters: &SavedSearchFilters) -> CoreResult<&'a str> {
     let name = name.trim();
     let valid_date = |date: Option<&str>| {
-        date.is_none_or(|value| chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok())
+        date.is_none_or(|value| crate::time_utils::parse_date(value).is_some())
     };
     let valid_amount = filters.max_amount.as_deref().is_none_or(|value| {
         value
@@ -240,8 +244,8 @@ mod tests {
             name: "search".into(),
             filters,
             alerts_enabled: true,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
         }
     }
 

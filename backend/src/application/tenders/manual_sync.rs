@@ -24,9 +24,9 @@ pub struct ManualSyncJob {
 pub struct ManualSyncJobStatus {
     pub id: Uuid,
     pub status: String,
-    pub requested_at: chrono::DateTime<chrono::Utc>,
-    pub started_at: Option<chrono::DateTime<chrono::Utc>>,
-    pub finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub requested_at: time::OffsetDateTime,
+    pub started_at: Option<time::OffsetDateTime>,
+    pub finished_at: Option<time::OffsetDateTime>,
     pub tenders_processed: Option<i32>,
     /// Only returned to the dashboard user who requested the sync.
     pub error: Option<String>,

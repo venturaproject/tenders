@@ -10,7 +10,7 @@
 //!   3. Consumer calls the processing endpoints with
 //!      `Authorization: Bearer <access_token>`.
 
-use chrono::{DateTime, Datelike, Utc};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub const ACCESS_TTL_SECS: i64 = 60 * 60; // 1 hour
@@ -51,8 +51,8 @@ pub struct Usage {
 
 impl Usage {
     pub fn current_period() -> String {
-        let now = Utc::now();
-        format!("{:04}-{:02}", now.year(), now.month())
+        let now = OffsetDateTime::now_utc();
+        format!("{:04}-{:02}", now.year(), u8::from(now.month()))
     }
 
     pub fn fresh() -> Self {
@@ -87,12 +87,12 @@ pub struct ApiClient {
     /// Cap on `usage.ai_tokens` — `/api/ocr` and `/api/pdf/extract` refuse new
     /// calls once it's reached, checked *before* the (billed) upstream call.
     pub monthly_ai_token_quota: Option<u64>,
-    pub last_used_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub last_used_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
 
     pub usage: Usage,
     /// Fixed-window rate-limit bookkeeping.
-    pub window_start: DateTime<Utc>,
+    pub window_start: OffsetDateTime,
     pub window_count: u32,
 }
 
@@ -132,11 +132,11 @@ pub struct ClientToken {
     pub scopes: Vec<String>,
     pub access_hash: String,
     pub refresh_hash: String,
-    pub access_expires_at: DateTime<Utc>,
-    pub refresh_expires_at: DateTime<Utc>,
+    pub access_expires_at: OffsetDateTime,
+    pub refresh_expires_at: OffsetDateTime,
     /// Set the first time this refresh token is spent. A second presentation of
     /// a consumed token is treated as theft (see [`RefreshOutcome`]).
-    pub consumed_at: Option<DateTime<Utc>>,
+    pub consumed_at: Option<OffsetDateTime>,
 }
 
 /// Result of trying to spend a refresh token.
@@ -202,9 +202,9 @@ mod tests {
             monthly_page_quota: None,
             monthly_ai_token_quota: None,
             last_used_at: None,
-            created_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
             usage: Usage::fresh(),
-            window_start: Utc::now(),
+            window_start: OffsetDateTime::now_utc(),
             window_count: 0,
         }
     }

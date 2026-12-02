@@ -11,10 +11,11 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::{
-    application::auth::service::hash_password,
+    application::auth::service::{MAX_PASSWORD_BYTES, hash_password},
     domain::auth::entities::{Role, User, UserStatus},
     errors::{AppError, AppResult},
     infrastructure::http::{
@@ -162,8 +163,12 @@ pub async fn create(
     let password = body
         .password
         .as_deref()
-        .filter(|s| s.len() >= 8)
-        .ok_or_else(|| AppError::BadRequest("password must be at least 8 characters".into()))?;
+        .filter(|s| (8..=MAX_PASSWORD_BYTES).contains(&s.len()))
+        .ok_or_else(|| {
+            AppError::BadRequest(format!(
+                "password must be between 8 and {MAX_PASSWORD_BYTES} bytes"
+            ))
+        })?;
 
     let role_names = resolve_role_names(&state, &body).await?;
     let status = body
@@ -189,7 +194,7 @@ pub async fn create(
         api_key: format!("usr_{}", Uuid::new_v4().simple()),
         permissions: Vec::new(),
         avatar: None,
-        created_at: chrono::Utc::now(),
+        created_at: OffsetDateTime::now_utc(),
     };
 
     state.auth.users.create(user.clone()).await?;
@@ -239,10 +244,10 @@ pub async fn update(
         user.status = status;
     }
     if let Some(pw) = body.password.as_deref().filter(|s| !s.is_empty()) {
-        if pw.len() < 8 {
-            return Err(AppError::BadRequest(
-                "password must be at least 8 characters".into(),
-            ));
+        if !(8..=MAX_PASSWORD_BYTES).contains(&pw.len()) {
+            return Err(AppError::BadRequest(format!(
+                "password must be between 8 and {MAX_PASSWORD_BYTES} bytes"
+            )));
         }
         user.password_hash = hash_password(pw)?;
         revoke_sessions = true;

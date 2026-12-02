@@ -19,6 +19,8 @@ complements the setup guide in the repository [README](../README.md).
 - [Frontend](frontend.md) — React application structure and API integration.
 - [Operations and security](operations.md) — Docker topology, configuration,
   deployment, and operational security boundaries.
+- [Security review](security.md) — trust boundaries, controls, threat review,
+  and security maintenance checklist.
 
 ## Source of truth
 

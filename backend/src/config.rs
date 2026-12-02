@@ -245,9 +245,9 @@ impl Config {
         let mut warnings = Vec::new();
 
         let pw = self.seed_user.password.as_str();
-        if WEAK_PASSWORDS.contains(&pw) || pw.len() < 12 {
+        if WEAK_PASSWORDS.contains(&pw) || pw.len() < 12 || pw.len() > 128 {
             errors.push(format!(
-                "SEED_USER_PASSWORD is weak or a known default ({} chars) — set a strong value",
+                "SEED_USER_PASSWORD is weak, a known default, or exceeds 128 bytes ({} bytes) — set a strong value",
                 pw.len()
             ));
         }

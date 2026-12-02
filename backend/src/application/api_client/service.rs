@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use chrono::{Duration, Utc};
 use rand::{Rng, distributions::Alphanumeric};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::core::errors::{CoreError, CoreResult};
@@ -127,9 +127,9 @@ impl ApiClientService {
             monthly_page_quota: None,
             monthly_ai_token_quota: None,
             last_used_at: None,
-            created_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
             usage: Usage::fresh(),
-            window_start: Utc::now(),
+            window_start: OffsetDateTime::now_utc(),
             window_count: 0,
         };
         self.clients.create(client.clone()).await?;
@@ -246,7 +246,7 @@ impl ApiClientService {
     async fn mint(&self, client: &ApiClient) -> CoreResult<TokenGrant> {
         let access = random_secret(48);
         let refresh = random_secret(48);
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         self.tokens
             .create(ClientToken {
                 client_id: client.id,
@@ -308,8 +308,8 @@ impl ApiClientService {
 
                     // Fixed-window rate limit.
                     if let Some(rl) = c.rate_limit.or(default_rl) {
-                        let now = Utc::now();
-                        if (now - c.window_start).num_seconds() >= rl.window_secs {
+                        let now = OffsetDateTime::now_utc();
+                        if (now - c.window_start).whole_seconds() >= rl.window_secs {
                             c.window_start = now;
                             c.window_count = 0;
                         }
@@ -335,7 +335,7 @@ impl ApiClientService {
                     }
 
                     c.usage.requests += 1;
-                    c.last_used_at = Some(Utc::now());
+                    c.last_used_at = Some(OffsetDateTime::now_utc());
                     Ok(())
                 }),
             )

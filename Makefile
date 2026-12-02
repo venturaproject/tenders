@@ -49,8 +49,8 @@ test: ## Run the Rust test suite (unit + integration) in the container
 test-local: ## Run the Rust test suite on the host
 	cd backend && cargo test
 
-audit: ## Scan dependencies for RustSec advisories (needs `cargo install cargo-audit`)
-	cd backend && cargo audit
+audit: ## Scan dependencies for RustSec advisories in the API container
+	$(DC) exec $(SVC) cargo audit
 
 ci: ## fmt check + clippy + tests + audit (host)
 	cd backend && cargo fmt --check

@@ -120,6 +120,23 @@ async fn user_crud_roundtrip() {
 }
 
 #[tokio::test]
+async fn user_passwords_above_the_byte_limit_are_rejected() {
+    let mut app = TestApp::new();
+    app.login_admin().await;
+    let response = app
+        .post_json(
+            "/api/v1/users",
+            json!({
+                "name": "Too Long",
+                "email": "long-password@filers.test",
+                "password": "x".repeat(129)
+            }),
+        )
+        .await;
+    assert_eq!(response.status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
 async fn admin_cannot_delete_self() {
     let mut app = TestApp::new();
     let me = app.login_admin().await;

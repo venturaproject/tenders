@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use chrono::Utc;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::{
@@ -286,8 +286,9 @@ fn assemble_state(
                     .filter(|run| run.status == "success")
                     .and_then(|run| run.finished_at)
                     .map(|finished_at| {
-                        let next_due = finished_at + chrono::Duration::hours(1);
-                        (next_due - chrono::Utc::now()).to_std().unwrap_or_default()
+                        let next_due = finished_at + time::Duration::hours(1);
+                        std::time::Duration::try_from(next_due - OffsetDateTime::now_utc())
+                            .unwrap_or_default()
                     })
                     .unwrap_or_default(),
                 Err(error) => {
@@ -424,7 +425,7 @@ fn seed_admin(seed: &SeedUser) -> User {
         api_key: seed.api_key.clone(),
         permissions: Vec::new(),
         avatar: None,
-        created_at: Utc::now(),
+        created_at: OffsetDateTime::now_utc(),
     }
 }
 
@@ -442,7 +443,7 @@ fn demo_user(name: &str, username: &str, email: &str, role: &str) -> User {
         api_key: format!("usr_{}", Uuid::new_v4().simple()),
         permissions: Vec::new(),
         avatar: None,
-        created_at: Utc::now(),
+        created_at: OffsetDateTime::now_utc(),
     }
 }
 

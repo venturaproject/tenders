@@ -4,7 +4,7 @@
 
 use std::time::Instant;
 
-use calamine::{Data, DataType, Reader, open_workbook_auto_from_rs};
+use calamine::{Data, Reader, open_workbook_auto_from_rs};
 
 fn load() -> Option<Vec<u8>> {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/input.xlsx");
@@ -47,10 +47,11 @@ fn phased_breakdown() {
                     Data::Float(f) => serde_json::json!(f),
                     Data::Int(i) => serde_json::json!(i),
                     Data::Bool(b) => serde_json::json!(b),
-                    _ => c
-                        .as_datetime()
-                        .map(|d| serde_json::Value::String(d.to_string()))
-                        .unwrap_or(serde_json::Value::Null),
+                    Data::DateTime(datetime) => {
+                        serde_json::json!(datetime.to_ymd_hms_milli())
+                    }
+                    Data::DateTimeIso(datetime) => serde_json::Value::String(datetime.clone()),
+                    Data::DurationIso(_) | Data::Error(_) => serde_json::Value::Null,
                 });
             }
             data.push(cells);

@@ -1,8 +1,8 @@
 use std::net::SocketAddr;
 
-use chrono::{Duration, Utc};
 use clap::{Parser, Subcommand};
 use rust_api::{bootstrap, config::Config};
+use time::{Duration, OffsetDateTime};
 
 #[derive(Parser)]
 #[command(
@@ -231,7 +231,7 @@ async fn prune_jobs(config: Config, days: i64, dry_run: bool) -> anyhow::Result<
         return Ok(());
     }
 
-    let cutoff = Utc::now() - Duration::days(days.max(0));
+    let cutoff = OffsetDateTime::now_utc() - Duration::days(days.max(0));
     let state = bootstrap::build_state_async(config).await?;
     let n = state
         .processing

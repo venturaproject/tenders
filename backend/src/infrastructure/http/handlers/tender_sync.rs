@@ -28,9 +28,9 @@ pub(crate) struct ManualSyncAcceptedResponse {
 pub(crate) struct ManualSyncJobResponse {
     id: Uuid,
     status: String,
-    requested_at: chrono::DateTime<chrono::Utc>,
-    started_at: Option<chrono::DateTime<chrono::Utc>>,
-    finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    requested_at: time::OffsetDateTime,
+    started_at: Option<time::OffsetDateTime>,
+    finished_at: Option<time::OffsetDateTime>,
     tenders_processed: Option<i32>,
     error: Option<String>,
 }

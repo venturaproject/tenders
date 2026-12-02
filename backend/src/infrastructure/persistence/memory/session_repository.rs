@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use chrono::Utc;
 use dashmap::DashMap;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::domain::auth::{entities::Session, repository::SessionRepository};
@@ -30,7 +30,7 @@ impl Default for MemorySessionRepository {
 #[async_trait]
 impl SessionRepository for MemorySessionRepository {
     async fn create(&self, session: Session) -> AppResult<()> {
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         self.store.retain(|_, s| !s.is_expired(now));
         self.store.insert(session.token.clone(), session);
         Ok(())
@@ -40,7 +40,7 @@ impl SessionRepository for MemorySessionRepository {
         let Some(session) = self.store.get(token).map(|s| s.clone()) else {
             return Ok(None);
         };
-        if session.is_expired(Utc::now()) {
+        if session.is_expired(OffsetDateTime::now_utc()) {
             self.store.remove(token);
             return Ok(None);
         }

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::Value;
 use sqlx::PgPool;
+use time::OffsetDateTime;
 
 use crate::{
     application::tenders::queries::{
@@ -30,16 +31,14 @@ impl TenderReadRepository for PgTenderReadRepository {
             query.published_to.as_deref(),
         ) {
             (Some(from), Some(to)) => {
-                let from = chrono::NaiveDate::parse_from_str(from, "%Y-%m-%d").ok();
-                let to = chrono::NaiveDate::parse_from_str(to, "%Y-%m-%d").ok();
+                let from = crate::time_utils::parse_date(from);
+                let to = crate::time_utils::parse_date(to);
                 from.zip(to).and_then(|(from, to)| {
-                    let days = (to - from).num_days();
+                    let days = (to - from).whole_days();
                     (0..=3660).contains(&days).then(|| {
                         (0..=days)
                             .map(|offset| {
-                                (from + chrono::Duration::days(offset))
-                                    .format("%Y-%m-%d")
-                                    .to_string()
+                                crate::time_utils::format_date(from + time::Duration::days(offset))
                             })
                             .collect::<Vec<_>>()
                     })
@@ -124,14 +123,10 @@ impl TenderReadRepository for PgTenderReadRepository {
     }
 
     async fn overview(&self) -> CoreResult<TenderOverview> {
-        let today = chrono::Utc::now().date_naive();
+        let today = OffsetDateTime::now_utc().date();
         let date_window = |days: i64| {
             (0..days)
-                .map(|offset| {
-                    (today - chrono::Duration::days(offset))
-                        .format("%Y-%m-%d")
-                        .to_string()
-                })
+                .map(|offset| crate::time_utils::format_date(today - time::Duration::days(offset)))
                 .collect::<Vec<_>>()
         };
         let daily_dates = date_window(7);

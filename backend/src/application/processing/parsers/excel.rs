@@ -1,7 +1,9 @@
 use std::io::Cursor;
 use std::time::Instant;
 
-use calamine::{CellType, DataType, Range, Reader, ReaderRef, open_workbook_auto_from_rs};
+use calamine::{
+    CellType, DataType, ExcelDateTime, Range, Reader, ReaderRef, open_workbook_auto_from_rs,
+};
 use rayon::prelude::*;
 use serde_json::Value;
 
@@ -202,14 +204,16 @@ fn cell_to_value<D: DataType>(cell: &D, row: u64, errors: &mut Vec<ParseError>) 
     if cell.is_empty() {
         return Value::Null;
     }
-    if cell.is_datetime() || cell.is_datetime_iso() || cell.is_duration_iso() {
-        return match cell.as_datetime() {
-            Some(dt) => Value::String(dt.to_string()),
-            None => match cell.get_string() {
-                Some(s) => Value::String(s.to_string()),
-                None => Value::Null,
-            },
-        };
+    if let Some(datetime) = cell.get_datetime() {
+        return excel_datetime_to_string(datetime)
+            .map(Value::String)
+            .unwrap_or(Value::Null);
+    }
+    if let Some(datetime) = cell.get_datetime_iso() {
+        return Value::String(datetime.to_string());
+    }
+    if cell.is_duration_iso() {
+        return Value::Null;
     }
     if let Some(s) = cell.get_string() {
         return Value::String(s.to_string());
@@ -232,6 +236,35 @@ fn cell_to_value<D: DataType>(cell: &D, row: u64, errors: &mut Vec<ParseError>) 
         });
     }
     Value::Null
+}
+
+fn excel_datetime_to_string(datetime: ExcelDateTime) -> Option<String> {
+    use time::{Date, Month, PrimitiveDateTime, Time, macros::format_description};
+
+    let (year, month, day, hour, minute, second, millisecond) = datetime.to_ymd_hms_milli();
+    // Excel's 1900 date system includes the fictitious 1900-02-29. Chrono's
+    // former conversion normalized that serial to February 28; preserve it.
+    let day = if (year, month, day) == (1900, 2, 29) {
+        28
+    } else {
+        day
+    };
+    let date = Date::from_calendar_date(i32::from(year), Month::try_from(month).ok()?, day).ok()?;
+    let time = Time::from_hms_milli(hour, minute, second, millisecond).ok()?;
+    let datetime = PrimitiveDateTime::new(date, time);
+    let formatted = datetime
+        .format(&format_description!(
+            "[year]-[month]-[day] [hour]:[minute]:[second]"
+        ))
+        .ok()?;
+    if millisecond == 0 {
+        Some(formatted)
+    } else {
+        Some(format!(
+            "{formatted}.{}",
+            format!("{millisecond:03}").trim_end_matches('0')
+        ))
+    }
 }
 
 fn cell_to_header<D: DataType>(cell: &D) -> String {
@@ -300,6 +333,22 @@ mod tests {
         assert!(!out.columns.is_empty());
         assert!(out.stats.total_rows >= 1);
         assert_eq!(out.stats.columns as usize, out.columns.len());
+    }
+
+    #[test]
+    fn excel_serial_dates_keep_the_previous_text_representation() {
+        let datetime = ExcelDateTime::new(45943.541, calamine::ExcelDateTimeType::DateTime, false);
+        assert_eq!(
+            excel_datetime_to_string(datetime).as_deref(),
+            Some("2025-10-13 12:59:02.4")
+        );
+
+        let fictitious_leap_day =
+            ExcelDateTime::new(60.0, calamine::ExcelDateTimeType::DateTime, false);
+        assert_eq!(
+            excel_datetime_to_string(fictitious_leap_day).as_deref(),
+            Some("1900-02-28 00:00:00")
+        );
     }
 
     #[test]

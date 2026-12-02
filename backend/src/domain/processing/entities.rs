@@ -1,5 +1,5 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -228,8 +228,10 @@ pub struct Job {
     pub operation: String,
     /// Human label — first file name, or "N archivos".
     pub label: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub completed_at: Option<DateTime<Utc>>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub completed_at: Option<OffsetDateTime>,
     pub files_total: usize,
     pub files_processed: usize,
     pub files_failed: usize,
@@ -255,7 +257,7 @@ impl Job {
             owner,
             operation: operation.to_string(),
             label: None,
-            created_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
             completed_at: None,
             files_total,
             files_processed: 0,
@@ -277,14 +279,14 @@ impl Job {
     ) -> Self {
         let mut job = Job::new(1, JobKind::Sync, operation, origin, actor, owner);
         job.label = Some(filename.clone());
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         job.completed_at = Some(now);
         // Backdate `created_at` so `duration_ms()` reflects the parse time.
         let elapsed = match &outcome {
             Ok((_, _, t)) => t.parse_ms,
             Err((_, ms)) => *ms,
         };
-        job.created_at = now - chrono::Duration::milliseconds(elapsed.min(i64::MAX as u128) as i64);
+        job.created_at = now - time::Duration::milliseconds(elapsed.min(i64::MAX as u128) as i64);
         match outcome {
             Ok((rows, columns, timings)) => {
                 job.status = JobStatus::Completed;
@@ -326,7 +328,10 @@ impl Job {
 
     /// Wall-clock duration once finished.
     pub fn duration_ms(&self) -> Option<i64> {
-        self.completed_at
-            .map(|c| (c - self.created_at).num_milliseconds().max(0))
+        self.completed_at.map(|c| {
+            (c - self.created_at)
+                .whole_milliseconds()
+                .clamp(0, i64::MAX as i128) as i64
+        })
     }
 }

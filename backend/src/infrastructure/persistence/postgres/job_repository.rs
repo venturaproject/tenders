@@ -171,11 +171,7 @@ impl JobRepository for PgJobRepository {
             .collect())
     }
 
-    async fn prune_terminal(
-        &self,
-        cutoff: chrono::DateTime<chrono::Utc>,
-        dry_run: bool,
-    ) -> AppResult<u64> {
+    async fn prune_terminal(&self, cutoff: time::OffsetDateTime, dry_run: bool) -> AppResult<u64> {
         const WHERE: &str = "status IN ('completed', 'failed') AND created_at < $1";
         if dry_run {
             let row = sqlx::query(&format!("SELECT count(*) AS n FROM jobs WHERE {WHERE}"))
@@ -238,7 +234,7 @@ mod tests {
             None,
         );
         job.status = JobStatus::Completed;
-        job.completed_at = Some(chrono::Utc::now());
+        job.completed_at = Some(time::OffsetDateTime::now_utc());
 
         repository.create(job.clone()).await.unwrap();
         let queued = repository

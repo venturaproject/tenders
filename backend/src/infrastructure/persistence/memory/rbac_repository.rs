@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use async_trait::async_trait;
-use chrono::Utc;
 use dashmap::DashMap;
+use time::OffsetDateTime;
 
 use crate::domain::rbac::{
     entities::{Permission, Role},
@@ -24,7 +24,7 @@ impl MemoryPermissionRepository {
     /// `name -> id` list so roles can be seeded against it.
     pub fn seeded() -> Self {
         let store = DashMap::new();
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         let mut id = 0u32;
 
         for name in crate::domain::rbac::catalogue_names() {
@@ -97,7 +97,7 @@ impl PermissionRepository for MemoryPermissionRepository {
                 input.guard_name
             },
             description: input.description,
-            created_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
         };
         self.store.insert(id, permission.clone());
         Ok(permission)
@@ -135,7 +135,7 @@ pub struct MemoryRoleRepository {
 impl MemoryRoleRepository {
     pub fn seeded(admin_permission_ids: Vec<u32>, user_permission_ids: Vec<u32>) -> Self {
         let store = DashMap::new();
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
 
         store.insert(
             1,
@@ -209,7 +209,7 @@ impl RoleRepository for MemoryRoleRepository {
             },
             description: input.description,
             permission_ids: input.permission_ids,
-            created_at: Utc::now(),
+            created_at: OffsetDateTime::now_utc(),
         };
         self.store.insert(id, role.clone());
         Ok(role)

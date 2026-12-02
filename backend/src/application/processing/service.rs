@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use chrono::Utc;
 use serde::Deserialize;
+use time::OffsetDateTime;
 use tokio::fs;
 use tokio::sync::Semaphore;
 
@@ -250,7 +250,7 @@ impl ProcessingService {
                 } else {
                     JobStatus::Completed
                 };
-                j.completed_at = Some(Utc::now());
+                j.completed_at = Some(OffsetDateTime::now_utc());
                 j.files_processed = results.len() - failed;
                 j.files_failed = failed;
                 j.results = results;

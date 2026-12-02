@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
 use dashmap::DashMap;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::{
@@ -36,7 +36,7 @@ impl MemoryJobRepository {
             return;
         }
 
-        let mut terminal: Vec<(Uuid, DateTime<Utc>)> = self
+        let mut terminal: Vec<(Uuid, OffsetDateTime)> = self
             .store
             .iter()
             .filter(|e| matches!(e.status, JobStatus::Completed | JobStatus::Failed))
@@ -83,7 +83,7 @@ impl JobRepository for MemoryJobRepository {
         Ok(())
     }
 
-    async fn prune_terminal(&self, cutoff: DateTime<Utc>, dry_run: bool) -> AppResult<u64> {
+    async fn prune_terminal(&self, cutoff: OffsetDateTime, dry_run: bool) -> AppResult<u64> {
         let stale: Vec<Uuid> = self
             .store
             .iter()
@@ -103,7 +103,7 @@ impl JobRepository for MemoryJobRepository {
     }
 
     async fn fail_interrupted(&self) -> AppResult<u64> {
-        let now = Utc::now();
+        let now = OffsetDateTime::now_utc();
         let mut n = 0u64;
         for mut entry in self.store.iter_mut() {
             if matches!(entry.status, JobStatus::Pending | JobStatus::Running) {
@@ -167,7 +167,7 @@ mod tests {
         let repo = MemoryJobRepository::new();
         repo.create(job(JobStatus::Completed)).await.unwrap();
 
-        let future = Utc::now() + chrono::Duration::days(1);
+        let future = OffsetDateTime::now_utc() + time::Duration::days(1);
         assert_eq!(repo.prune_terminal(future, true).await.unwrap(), 1);
         assert_eq!(repo.list().await.unwrap().len(), 1);
         assert_eq!(repo.prune_terminal(future, false).await.unwrap(), 1);

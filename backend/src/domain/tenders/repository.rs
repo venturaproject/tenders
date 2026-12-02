@@ -6,8 +6,8 @@ use crate::core::errors::CoreResult;
 #[derive(Clone, Debug)]
 pub struct TenderSyncRun {
     pub id: i64,
-    pub started_at: chrono::DateTime<chrono::Utc>,
-    pub finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub started_at: time::OffsetDateTime,
+    pub finished_at: Option<time::OffsetDateTime>,
     pub status: String,
     pub tenders_processed: i32,
     pub error: Option<String>,

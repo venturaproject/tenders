@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use sqlx::{FromRow, PgPool};
+use time::OffsetDateTime;
 
 use crate::{
     application::tenders::manual_sync::{
@@ -72,7 +73,7 @@ async fn sync_with_advisory_lease_inner(
             .is_some_and(|run| {
                 run.status == "success"
                     && run.finished_at.is_some_and(|finished_at| {
-                        chrono::Utc::now() - finished_at < chrono::Duration::hours(1)
+                        OffsetDateTime::now_utc() - finished_at < time::Duration::hours(1)
                     })
             })
     {
@@ -105,8 +106,8 @@ impl PgTenderSyncRepository {
 #[derive(FromRow)]
 struct SyncRunRow {
     id: i64,
-    started_at: chrono::DateTime<chrono::Utc>,
-    finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    started_at: time::OffsetDateTime,
+    finished_at: Option<time::OffsetDateTime>,
     status: String,
     tenders_processed: i32,
     error: Option<String>,
@@ -119,8 +120,8 @@ struct ActiveAlertSearchRow {
     name: String,
     filters: serde_json::Value,
     alerts_enabled: bool,
-    created_at: chrono::DateTime<chrono::Utc>,
-    updated_at: chrono::DateTime<chrono::Utc>,
+    created_at: time::OffsetDateTime,
+    updated_at: time::OffsetDateTime,
 }
 
 #[async_trait]
@@ -455,9 +456,9 @@ impl ManualSyncQueue for PgTenderSyncRepository {
 struct ManualSyncJobStatusRow {
     id: uuid::Uuid,
     status: String,
-    requested_at: chrono::DateTime<chrono::Utc>,
-    started_at: Option<chrono::DateTime<chrono::Utc>>,
-    finished_at: Option<chrono::DateTime<chrono::Utc>>,
+    requested_at: time::OffsetDateTime,
+    started_at: Option<time::OffsetDateTime>,
+    finished_at: Option<time::OffsetDateTime>,
     tenders_processed: Option<i32>,
     error: Option<String>,
 }

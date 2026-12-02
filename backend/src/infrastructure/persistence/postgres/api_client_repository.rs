@@ -1,5 +1,6 @@
 use async_trait::async_trait;
 use sqlx::{PgPool, Row, postgres::PgRow};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::domain::api_client::{
@@ -281,7 +282,7 @@ impl ClientTokenRepository for PgClientTokenRepository {
         if token.consumed_at.is_some() {
             return Ok(RefreshOutcome::Reused(token.client_id));
         }
-        if token.refresh_expires_at <= chrono::Utc::now() {
+        if token.refresh_expires_at <= OffsetDateTime::now_utc() {
             return Ok(RefreshOutcome::Unknown);
         }
 

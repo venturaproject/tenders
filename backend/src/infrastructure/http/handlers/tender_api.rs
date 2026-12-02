@@ -207,7 +207,7 @@ pub async fn list(
     if search
         .published_on
         .as_deref()
-        .is_some_and(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").is_err())
+        .is_some_and(|date| crate::time_utils::parse_date(date).is_none())
     {
         return Err(CoreError::BadRequest(
             "published_on must be YYYY-MM-DD".into(),
@@ -220,7 +220,7 @@ pub async fn list(
     .into_iter()
     .flatten()
     {
-        if chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").is_err() {
+        if crate::time_utils::parse_date(date).is_none() {
             return Err(CoreError::BadRequest(
                 "publication dates must be YYYY-MM-DD".into(),
             ));

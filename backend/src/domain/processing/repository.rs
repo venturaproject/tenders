@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::entities::Job;
@@ -22,7 +22,7 @@ pub trait JobRepository: Send + Sync {
     /// Delete completed/failed jobs created before `cutoff` (running jobs are
     /// always kept). With `dry_run`, count the matches without deleting.
     /// Returns the number removed (or that would be removed).
-    async fn prune_terminal(&self, cutoff: DateTime<Utc>, dry_run: bool) -> CoreResult<u64>;
+    async fn prune_terminal(&self, cutoff: OffsetDateTime, dry_run: bool) -> CoreResult<u64>;
 
     /// Mark every `pending` / `running` job as `failed` — called once at
     /// startup so a job whose in-flight task was lost to a restart doesn't

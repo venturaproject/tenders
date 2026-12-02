@@ -13,7 +13,7 @@ pub struct FailedWebhook {
     pub aggregate_id: Uuid,
     pub attempt_count: i32,
     pub last_error: Option<String>,
-    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub created_at: time::OffsetDateTime,
 }
 
 #[async_trait]

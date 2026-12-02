@@ -29,7 +29,7 @@ pub fn user_admin(user: &User, role_id_by_name: &dyn Fn(&str) -> Option<u32>) ->
         .into_iter()
         .map(|name| json!({ "id": role_id_by_name(&name), "name": name }))
         .collect();
-    let created = user.created_at.to_rfc3339();
+    let created = crate::time_utils::format_rfc3339(user.created_at);
     json!({
         "id": user.id,
         "name": user.name,
@@ -56,13 +56,13 @@ pub fn api_client(client: &ApiClient) -> Value {
         "rate_limit": client.rate_limit.map(|limit| limit.to_raw()),
         "monthly_page_quota": client.monthly_page_quota,
         "monthly_ai_token_quota": client.monthly_ai_token_quota,
-        "last_used_at": client.last_used_at.map(|time| time.to_rfc3339()),
-        "created_at": client.created_at.to_rfc3339(),
+        "last_used_at": client.last_used_at.map(crate::time_utils::format_rfc3339),
+        "created_at": crate::time_utils::format_rfc3339(client.created_at),
     })
 }
 
 pub fn permission(permission: &Permission) -> Value {
-    let created = permission.created_at.to_rfc3339();
+    let created = crate::time_utils::format_rfc3339(permission.created_at);
     json!({
         "id": permission.id,
         "name": permission.name,
@@ -74,7 +74,7 @@ pub fn permission(permission: &Permission) -> Value {
 }
 
 pub fn role(role: &Role, permissions: &[Permission], users_count: usize) -> Value {
-    let created = role.created_at.to_rfc3339();
+    let created = crate::time_utils::format_rfc3339(role.created_at);
     let permissions: Vec<Value> = permissions.iter().map(permission).collect();
     json!({
         "id": role.id,
@@ -104,8 +104,8 @@ pub fn job_summary(job: &Job) -> Value {
         "files_failed": job.files_failed,
         "total_rows": job.total_rows(),
         "duration_ms": job.duration_ms(),
-        "created_at": job.created_at.to_rfc3339(),
-        "completed_at": job.completed_at.map(|time| time.to_rfc3339()),
+        "created_at": crate::time_utils::format_rfc3339(job.created_at),
+        "completed_at": job.completed_at.map(crate::time_utils::format_rfc3339),
         "error": job.error,
     })
 }

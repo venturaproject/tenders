@@ -26,8 +26,8 @@ struct SavedTenderSearchRow {
     name: String,
     filters: Value,
     alerts_enabled: bool,
-    created_at: chrono::DateTime<chrono::Utc>,
-    updated_at: chrono::DateTime<chrono::Utc>,
+    created_at: time::OffsetDateTime,
+    updated_at: time::OffsetDateTime,
 }
 
 impl TryFrom<SavedTenderSearchRow> for SavedTenderSearch {
@@ -53,8 +53,8 @@ struct TenderNotificationRow {
     title: String,
     message: String,
     detail_url: Option<String>,
-    created_at: chrono::DateTime<chrono::Utc>,
-    read_at: Option<chrono::DateTime<chrono::Utc>>,
+    created_at: time::OffsetDateTime,
+    read_at: Option<time::OffsetDateTime>,
     type_color: String,
     notification_data: Value,
 }

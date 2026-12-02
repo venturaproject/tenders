@@ -4,6 +4,7 @@
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use async_trait::async_trait;
+use time::OffsetDateTime;
 
 use super::source::{SourceTender, next_page, parse_feed};
 use crate::{
@@ -127,7 +128,7 @@ impl TenderSourceAdapter for PlacspAtomAdapter {
             .load()
             .await
             .map_err(|error| format!("could not load application source settings: {error}"))?;
-        let cutoff = chrono::Utc::now() - chrono::Duration::days(7);
+        let cutoff = OffsetDateTime::now_utc() - time::Duration::days(7);
         let mut all = Vec::new();
         for (source, url) in SOURCES {
             if !settings
@@ -164,7 +165,7 @@ async fn fetch_source(
     client: &dyn FeedPageClient,
     source: &str,
     first_url: &str,
-    cutoff: chrono::DateTime<chrono::Utc>,
+    cutoff: time::OffsetDateTime,
     max_pages: usize,
     max_feed_bytes: usize,
     page_delay: Duration,
@@ -194,7 +195,9 @@ async fn fetch_source(
         let updated_values: Vec<_> = page_tenders
             .iter()
             .filter_map(|tender| tender.updated_at.as_deref())
-            .filter_map(|updated| chrono::DateTime::parse_from_rfc3339(updated).ok())
+            .filter_map(|updated| {
+                OffsetDateTime::parse(updated, &time::format_description::well_known::Rfc3339).ok()
+            })
             .collect();
         let older_than_cutoff =
             !updated_values.is_empty() && updated_values.iter().all(|updated| *updated < cutoff);
@@ -306,8 +309,8 @@ mod tests {
         )
     }
 
-    fn recent_cutoff() -> chrono::DateTime<chrono::Utc> {
-        chrono::Utc::now() - chrono::Duration::days(7)
+    fn recent_cutoff() -> time::OffsetDateTime {
+        OffsetDateTime::now_utc() - time::Duration::days(7)
     }
 
     #[tokio::test]

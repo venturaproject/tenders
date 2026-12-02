@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::{Json, extract::State};
-use chrono::{Duration, Utc};
 use serde_json::{Value, json};
+use time::{Duration, OffsetDateTime};
 
 use crate::{
     domain::processing::entities::{Job, JobStatus},
@@ -36,7 +36,7 @@ pub async fn overview(
     State(state): State<Arc<AppState>>,
 ) -> AppResult<Json<Value>> {
     let jobs = state.processing.jobs.list().await?;
-    let since = Utc::now() - Duration::hours(24);
+    let since = OffsetDateTime::now_utc() - Duration::hours(24);
 
     let terminal: Vec<&Job> = jobs
         .iter()
@@ -92,7 +92,7 @@ pub async fn overview(
         .into();
 
     // Hourly activity for the last 24h.
-    let now = Utc::now();
+    let now = OffsetDateTime::now_utc();
     let mut timeline: Vec<Value> = Vec::with_capacity(24);
     for h in (0..24).rev() {
         let start = now - Duration::hours(h + 1);
@@ -102,7 +102,7 @@ pub async fn overview(
             .filter(|j| j.created_at >= start && j.created_at < end)
             .collect();
         timeline.push(json!({
-            "hour": end.format("%Y-%m-%dT%H:00:00Z").to_string(),
+            "hour": crate::time_utils::format_hour(end),
             "total": in_bucket.len(),
             "failed": in_bucket.iter().filter(|j| j.status == JobStatus::Failed).count(),
         }));

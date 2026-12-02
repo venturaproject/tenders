@@ -39,6 +39,13 @@ async fn login_rejects_bad_credentials() {
 }
 
 #[tokio::test]
+async fn login_rejects_passwords_over_the_byte_limit() {
+    let mut app = TestApp::new();
+    let response = app.login("admin@filers.test", &"x".repeat(129)).await;
+    assert_eq!(response.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
 async fn full_login_me_logout_cycle() {
     let mut app = TestApp::new();
 
