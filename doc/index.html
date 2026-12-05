@@ -62,6 +62,9 @@
     .github { color: var(--text); }
     .theme-toggle { background: var(--panel); color: var(--text); font: 11px var(--mono); cursor: pointer; }
     .github:hover, .theme-toggle:hover { border-color: var(--accent); }
+    .language-switcher { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 5px; }
+    .language-switcher button { border: 0; border-radius: 3px; padding: 6px 7px; background: transparent; color: var(--muted); font: 10px var(--mono); cursor: pointer; }
+    .language-switcher button[aria-pressed="true"] { background: var(--panel-2); color: var(--accent); }
     .hero { position: relative; overflow: hidden; padding: 92px 0 76px; }
     .hero::before { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, black); content: ""; }
     .hero-grid { position: relative; display: grid; grid-template-columns: 1fr .9fr; align-items: center; gap: 50px; }
@@ -129,15 +132,19 @@
 </head>
 <body>
   <header>
-    <nav class="wrap nav" aria-label="Main navigation">
-      <a class="brand" href="#top" aria-label="Tenders home"><span class="brand-mark" aria-hidden="true">T</span>tenders</a>
+      <nav class="wrap nav" aria-label="Main navigation" data-i18n-aria-label="navLabel">
+        <a class="brand" href="#top" aria-label="Tenders home" data-i18n-aria-label="homeLabel"><span class="brand-mark" aria-hidden="true">T</span>tenders</a>
       <div class="links">
-        <a href="#features">Features</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#demo">Demo</a>
-        <a href="#docs">Docs</a>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#architecture" data-i18n="navArchitecture">Architecture</a>
+        <a href="#demo" data-i18n="navDemo">Demo</a>
+        <a href="#docs" data-i18n="navDocs">Docs</a>
+        <div class="language-switcher" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
+          <button type="button" data-language="es" aria-pressed="false">ES</button>
+          <button type="button" data-language="en" aria-pressed="true">EN</button>
+        </div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">☼ Light</button>
-        <a class="github" href="https://github.com/venturaproject/tenders">GitHub ↗</a>
+        <a class="github" href="https://github.com/venturaproject/tenders" data-i18n="github">GitHub ↗</a>
       </div>
     </nav>
   </header>
@@ -145,109 +152,168 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow">Public procurement · self-hosted</div>
-          <h1>Find your next tender.<br>Discover <span>public opportunities.</span></h1>
-          <p class="lead">A workspace to discover, manage, and analyze technology tenders from Spain's public sector. Search official PLACSP and aggregated-platform records while preserving their source identity and provenance.</p>
+          <div class="eyebrow" data-i18n="heroEyebrow">Public procurement · self-hosted</div>
+          <h1 data-i18n="heroTitle">Find your next tender.<br>Discover <span>public opportunities.</span></h1>
+          <p class="lead" data-i18n="heroLead">A workspace to discover, manage, and analyze technology tenders from Spain's public sector. Search official PLACSP and aggregated-platform records while preserving their source identity and provenance.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Get started ↗</a>
-            <a class="button" href="#demo">Watch the demo</a>
-            <a class="button" href="https://github.com/venturaproject/tenders/tree/main/doc">Explore technical docs</a>
+            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start" data-i18n="getStarted">Get started ↗</a>
+            <a class="button" href="#demo" data-i18n="watchDemo">Watch the demo</a>
+            <a class="button" href="https://github.com/venturaproject/tenders/tree/main/doc" data-i18n="technicalDocs">Explore technical docs</a>
           </div>
         </div>
         <div class="preview">
-          <img src="preview.png" alt="Tenders dashboard preview showing recent procurements, estimated value, and Spanish regions">
+          <img src="preview.png" alt="Tenders dashboard preview showing recent procurements, estimated value, and Spanish regions" data-i18n-alt="previewAlt">
         </div>
       </div>
     </section>
     <div class="strip"><div class="wrap">
-      <span><strong>Official sources</strong> · PLACSP Atom/CODICE</span>
-      <span><strong>Rust API</strong> · Axum</span>
-      <span><strong>React</strong> · TypeScript</span>
-      <span><strong>PostgreSQL</strong> · persistent catalog</span>
-      <span><strong>OAuth2</strong> · external API</span>
+      <span><strong data-i18n="officialSources">Official sources</strong> · PLACSP Atom/CODICE</span>
+      <span><strong data-i18n="rustApi">Rust API</strong> · Axum</span>
+      <span><strong data-i18n="react">React</strong> · TypeScript</span>
+      <span><strong data-i18n="postgres">PostgreSQL</strong> · <span data-i18n="persistentCatalog">persistent catalog</span></span>
+      <span><strong>OAuth2</strong> · <span data-i18n="externalApi">external API</span></span>
     </div></div>
     <section class="content" id="features">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="kicker">One workspace · official data</div><h2>From public notices<br>to useful insight.</h2></div>
-          <p class="section-note">Tenders synchronizes official procurement feeds into a searchable catalog and provides a secure API for external consumers.</p>
+          <div><div class="kicker" data-i18n="featuresKicker">One workspace · official data</div><h2 data-i18n="featuresTitle">From public notices<br>to useful insight.</h2></div>
+          <p class="section-note" data-i18n="featuresNote">Tenders synchronizes official procurement feeds into a searchable catalog and provides a secure API for external consumers.</p>
         </div>
         <div class="grid">
-          <article class="card"><div class="icon">01 / SOURCES</div><h3>Official procurement feeds</h3><p>Import PLACSP Atom/CODICE notices from hosted contracting profiles and aggregated platforms.</p></article>
-          <article class="card"><div class="icon">02 / CATALOG</div><h3>Traceable records</h3><p>Keep provider identity, original identifiers, source labels, and official detail links attached to records.</p></article>
-          <article class="card"><div class="icon">03 / SEARCH</div><h3>Search and filters</h3><p>Search by publication date, amount, and text, with pagination through the stored catalog.</p></article>
-          <article class="card"><div class="icon">04 / API</div><h3>OAuth-protected access</h3><p>External clients use OAuth client credentials and the dedicated read-only <code>tenders:read</code> scope.</p></article>
-          <article class="card"><div class="icon">05 / OPERATE</div><h3>Admin workspace</h3><p>Manage application settings, API clients, synchronization, saved searches, and notifications.</p></article>
-          <article class="card"><div class="icon">06 / DEPLOY</div><h3>Self-hosted stack</h3><p>Run the app with Docker Compose, PostgreSQL, Redis, and Nginx in development or production.</p></article>
+          <article class="card"><div class="icon">01 / <span data-i18n="sources">SOURCES</span></div><h3 data-i18n="cardSourcesTitle">Official procurement feeds</h3><p data-i18n="cardSourcesText">Import PLACSP Atom/CODICE notices from hosted contracting profiles and aggregated platforms.</p></article>
+          <article class="card"><div class="icon">02 / <span data-i18n="catalog">CATALOG</span></div><h3 data-i18n="cardCatalogTitle">Traceable records</h3><p data-i18n="cardCatalogText">Keep provider identity, original identifiers, source labels, and official detail links attached to records.</p></article>
+          <article class="card"><div class="icon">03 / <span data-i18n="search">SEARCH</span></div><h3 data-i18n="cardSearchTitle">Search and filters</h3><p data-i18n="cardSearchText">Search by publication date, amount, and text, with pagination through the stored catalog.</p></article>
+          <article class="card"><div class="icon">04 / API</div><h3 data-i18n="cardApiTitle">OAuth-protected access</h3><p data-i18n="cardApiText">External clients use OAuth client credentials and the dedicated read-only <code>tenders:read</code> scope.</p></article>
+          <article class="card"><div class="icon">05 / <span data-i18n="operate">OPERATE</span></div><h3 data-i18n="cardOperateTitle">Admin workspace</h3><p data-i18n="cardOperateText">Manage application settings, API clients, synchronization, saved searches, and notifications.</p></article>
+          <article class="card"><div class="icon">06 / <span data-i18n="deploy">DEPLOY</span></div><h3 data-i18n="cardDeployTitle">Self-hosted stack</h3><p data-i18n="cardDeployText">Run the app with Docker Compose, PostgreSQL, Redis, and Nginx in development or production.</p></article>
         </div>
       </div>
     </section>
     <section class="content" id="architecture" style="padding-top:0">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="kicker">Clear boundaries</div><h2>Built for a maintainable<br>procurement workspace.</h2></div>
-          <p class="section-note">The backend follows DDD and Clean Architecture boundaries, keeping transport and persistence adapters outside application and domain logic.</p>
+          <div><div class="kicker" data-i18n="architectureKicker">Clear boundaries</div><h2 data-i18n="architectureTitle">Built for a maintainable<br>procurement workspace.</h2></div>
+          <p class="section-note" data-i18n="architectureNote">The backend follows DDD and Clean Architecture boundaries, keeping transport and persistence adapters outside application and domain logic.</p>
         </div>
         <div class="architecture">
-          <article class="arch-card"><h3>Rust API</h3><p>Axum and Tokio expose the application API; CQRS read use cases support catalog search, detail, and overview.</p></article>
-          <article class="arch-card"><h3>React administration</h3><p>A TypeScript frontend provides the operator workspace and consumes feature-specific API services.</p></article>
-          <article class="arch-card"><h3>Persistence and limits</h3><p>PostgreSQL stores tender records and application state. Redis can share rate-limit counters across API processes.</p></article>
-          <article class="arch-card"><h3>Official source adapters</h3><p>Provider-specific Atom/CODICE data is mapped into canonical records while preserving source identity and provenance.</p></article>
+          <article class="arch-card"><h3 data-i18n="archApiTitle">Rust API</h3><p data-i18n="archApiText">Axum and Tokio expose the application API; CQRS read use cases support catalog search, detail, and overview.</p></article>
+          <article class="arch-card"><h3 data-i18n="archFrontendTitle">React administration</h3><p data-i18n="archFrontendText">A TypeScript frontend provides the operator workspace and consumes feature-specific API services.</p></article>
+          <article class="arch-card"><h3 data-i18n="archPersistenceTitle">Persistence and limits</h3><p data-i18n="archPersistenceText">PostgreSQL stores tender records and application state. Redis can share rate-limit counters across API processes.</p></article>
+          <article class="arch-card"><h3 data-i18n="archSourcesTitle">Official source adapters</h3><p data-i18n="archSourcesText">Provider-specific Atom/CODICE data is mapped into canonical records while preserving source identity and provenance.</p></article>
         </div>
       </div>
     </section>
     <section class="content" id="demo" style="padding-top:0">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="kicker">See it in action</div><h2>Product demo.</h2></div>
-          <p class="section-note">A walkthrough of the current application and its tender discovery workflow.</p>
+          <div><div class="kicker" data-i18n="demoKicker">See it in action</div><h2 data-i18n="demoTitle">Product demo.</h2></div>
+          <p class="section-note" data-i18n="demoNote">A walkthrough of the current application and its tender discovery workflow.</p>
         </div>
         <div class="demo-frame">
           <video controls preload="metadata" poster="preview.png" playsinline>
             <source src="demo-web.mp4" type="video/mp4">
-            Your browser does not support embedded video. <a href="demo-web.mp4">Download the demo</a>.
+            <span data-i18n="videoFallback">Your browser does not support embedded video.</span> <a href="demo-web.mp4" data-i18n="downloadDemo">Download the demo</a>.
           </video>
-          <div class="demo-caption">TENDERS · PRODUCT WALKTHROUGH</div>
+          <div class="demo-caption" data-i18n="demoCaption">TENDERS · PRODUCT WALKTHROUGH</div>
         </div>
       </div>
     </section>
     <section class="content" id="docs" style="padding-top:0">
       <div class="wrap">
         <div class="section-head">
-          <div><div class="kicker">Project documentation</div><h2>Explore the docs.</h2></div>
-          <p class="section-note">Implementation, architecture, API, and operations references maintained alongside the code.</p>
+          <div><div class="kicker" data-i18n="docsKicker">Project documentation</div><h2 data-i18n="docsTitle">Explore the docs.</h2></div>
+          <p class="section-note" data-i18n="docsNote">Implementation, architecture, API, and operations references maintained alongside the code.</p>
         </div>
         <div class="docs">
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/api.md"><strong>External API</strong><span>OAuth authentication, tender endpoints, and API documentation.</span></a>
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/architecture.md"><strong>Architecture</strong><span>System components, boundaries, and persistence choices.</span></a>
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/design-principles.md"><strong>Design principles</strong><span>DDD, Clean Architecture, CQRS, and conformance guidance.</span></a>
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/backend.md"><strong>Backend</strong><span>Rust modules, HTTP API groups, and storage.</span></a>
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/frontend.md"><strong>Frontend</strong><span>React structure, features, and API integration.</span></a>
-          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/operations.md"><strong>Operations &amp; security</strong><span>Deployment, configuration, and security boundaries.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/api.md"><strong data-i18n="docApiTitle">External API</strong><span data-i18n="docApiText">OAuth authentication, tender endpoints, and API documentation.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/architecture.md"><strong data-i18n="docArchitectureTitle">Architecture</strong><span data-i18n="docArchitectureText">System components, boundaries, and persistence choices.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/design-principles.md"><strong data-i18n="docPrinciplesTitle">Design principles</strong><span data-i18n="docPrinciplesText">DDD, Clean Architecture, CQRS, and conformance guidance.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/backend.md"><strong data-i18n="docBackendTitle">Backend</strong><span data-i18n="docBackendText">Rust modules, HTTP API groups, and storage.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/frontend.md"><strong data-i18n="docFrontendTitle">Frontend</strong><span data-i18n="docFrontendText">React structure, features, and API integration.</span></a>
+          <a class="doc-link" href="https://github.com/venturaproject/tenders/blob/main/doc/operations.md"><strong data-i18n="docOperationsTitle">Operations &amp; security</strong><span data-i18n="docOperationsText">Deployment, configuration, and security boundaries.</span></a>
         </div>
       </div>
     </section>
     <section class="content" id="start" style="padding-top:0">
       <div class="wrap">
         <div class="cta">
-          <div><h2>Start with Tenders.</h2><p>Run the development stack with Docker Compose and explore the API and technical documentation.</p></div>
+          <div><h2 data-i18n="ctaTitle">Start with Tenders.</h2><p data-i18n="ctaText">Run the development stack with Docker Compose and explore the API and technical documentation.</p></div>
           <div class="actions">
-            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start">Quick start ↗</a>
-            <a class="button" href="https://github.com/venturaproject/tenders">GitHub repository</a>
+            <a class="button primary" href="https://github.com/venturaproject/tenders#quick-start" data-i18n="quickStart">Quick start ↗</a>
+            <a class="button" href="https://github.com/venturaproject/tenders" data-i18n="githubRepository">GitHub repository</a>
           </div>
         </div>
       </div>
     </section>
   </main>
-  <footer><div class="wrap"><span>© Tenders · Public Procurement Intelligence</span><span><a href="https://github.com/venturaproject/tenders">GitHub ↗</a> · <a href="https://github.com/venturaproject/tenders/tree/main/doc">Technical documentation</a></span></div></footer>
+  <footer><div class="wrap"><span data-i18n="footerCopyright">© Tenders · Public Procurement Intelligence</span><span><a href="https://github.com/venturaproject/tenders" data-i18n="github">GitHub ↗</a> · <a href="https://github.com/venturaproject/tenders/tree/main/doc" data-i18n="technicalDocs">Technical documentation</a></span></div></footer>
   <script>
     const button = document.getElementById("theme-toggle");
     const storageKey = "tenders-landing-theme";
+    const languageKey = "tenders-landing-language";
+    let currentLanguage = "en";
+    const translations = {
+      en: {
+        pageTitle: "Tenders — Public Procurement Intelligence", description: "Discover, search, and analyze Spanish public-sector technology tenders with Tenders.",
+        navLabel: "Main navigation", homeLabel: "Tenders home", languageLabel: "Language", navFeatures: "Features", navArchitecture: "Architecture", navDemo: "Demo", navDocs: "Docs", github: "GitHub ↗",
+        heroEyebrow: "Public procurement · self-hosted", heroTitle: "Find your next tender.<br>Discover <span>public opportunities.</span>", heroLead: "A workspace to discover, manage, and analyze technology tenders from Spain's public sector. Search official PLACSP and aggregated-platform records while preserving their source identity and provenance.", getStarted: "Get started ↗", watchDemo: "Watch the demo", technicalDocs: "Explore technical docs", previewAlt: "Tenders dashboard preview showing recent procurements, estimated value, and Spanish regions",
+        officialSources: "Official sources", rustApi: "Rust API", react: "React", postgres: "PostgreSQL", persistentCatalog: "persistent catalog", externalApi: "external API",
+        featuresKicker: "One workspace · official data", featuresTitle: "From public notices<br>to useful insight.", featuresNote: "Tenders synchronizes official procurement feeds into a searchable catalog and provides a secure API for external consumers.",
+        sources: "SOURCES", catalog: "CATALOG", search: "SEARCH", operate: "OPERATE", deploy: "DEPLOY", cardSourcesTitle: "Official procurement feeds", cardSourcesText: "Import PLACSP Atom/CODICE notices from hosted contracting profiles and aggregated platforms.", cardCatalogTitle: "Traceable records", cardCatalogText: "Keep provider identity, original identifiers, source labels, and official detail links attached to records.", cardSearchTitle: "Search and filters", cardSearchText: "Search by publication date, amount, and text, with pagination through the stored catalog.", cardApiTitle: "OAuth-protected access", cardApiText: "External clients use OAuth client credentials and the dedicated read-only <code>tenders:read</code> scope.", cardOperateTitle: "Admin workspace", cardOperateText: "Manage application settings, API clients, synchronization, saved searches, and notifications.", cardDeployTitle: "Self-hosted stack", cardDeployText: "Run the app with Docker Compose, PostgreSQL, Redis, and Nginx in development or production.",
+        architectureKicker: "Clear boundaries", architectureTitle: "Built for a maintainable<br>procurement workspace.", architectureNote: "The backend follows DDD and Clean Architecture boundaries, keeping transport and persistence adapters outside application and domain logic.", archApiTitle: "Rust API", archApiText: "Axum and Tokio expose the application API; CQRS read use cases support catalog search, detail, and overview.", archFrontendTitle: "React administration", archFrontendText: "A TypeScript frontend provides the operator workspace and consumes feature-specific API services.", archPersistenceTitle: "Persistence and limits", archPersistenceText: "PostgreSQL stores tender records and application state. Redis can share rate-limit counters across API processes.", archSourcesTitle: "Official source adapters", archSourcesText: "Provider-specific Atom/CODICE data is mapped into canonical records while preserving source identity and provenance.",
+        demoKicker: "See it in action", demoTitle: "Product demo.", demoNote: "A walkthrough of the current application and its tender discovery workflow.", videoFallback: "Your browser does not support embedded video.", downloadDemo: "Download the demo", demoCaption: "TENDERS · PRODUCT WALKTHROUGH",
+        docsKicker: "Project documentation", docsTitle: "Explore the docs.", docsNote: "Implementation, architecture, API, and operations references maintained alongside the code.", docApiTitle: "External API", docApiText: "OAuth authentication, tender endpoints, and API documentation.", docArchitectureTitle: "Architecture", docArchitectureText: "System components, boundaries, and persistence choices.", docPrinciplesTitle: "Design principles", docPrinciplesText: "DDD, Clean Architecture, CQRS, and conformance guidance.", docBackendTitle: "Backend", docBackendText: "Rust modules, HTTP API groups, and storage.", docFrontendTitle: "Frontend", docFrontendText: "React structure, features, and API integration.", docOperationsTitle: "Operations & security", docOperationsText: "Deployment, configuration, and security boundaries.",
+        ctaTitle: "Start with Tenders.", ctaText: "Run the development stack with Docker Compose and explore the API and technical documentation.", quickStart: "Quick start ↗", githubRepository: "GitHub repository", footerCopyright: "© Tenders · Public Procurement Intelligence"
+      },
+      es: {
+        pageTitle: "Tenders — Inteligencia en contratación pública", description: "Descubre, busca y analiza licitaciones tecnológicas del sector público español con Tenders.",
+        navLabel: "Navegación principal", homeLabel: "Inicio de Tenders", languageLabel: "Idioma", navFeatures: "Funciones", navArchitecture: "Arquitectura", navDemo: "Demo", navDocs: "Documentación", github: "GitHub ↗",
+        heroEyebrow: "Contratación pública · autohospedado", heroTitle: "Encuentra tu próxima licitación.<br>Descubre <span>oportunidades públicas.</span>", heroLead: "Un espacio de trabajo para descubrir, gestionar y analizar licitaciones tecnológicas del sector público español. Busca en PLACSP y plataformas agregadas oficiales, conservando la identidad y procedencia de cada fuente.", getStarted: "Empezar ↗", watchDemo: "Ver la demo", technicalDocs: "Explorar documentación técnica", previewAlt: "Vista previa del panel de Tenders con licitaciones recientes, valor estimado y regiones españolas",
+        officialSources: "Fuentes oficiales", rustApi: "API Rust", react: "React", postgres: "PostgreSQL", persistentCatalog: "catálogo persistente", externalApi: "API externa",
+        featuresKicker: "Un espacio de trabajo · datos oficiales", featuresTitle: "De los anuncios públicos<br>a información útil.", featuresNote: "Tenders sincroniza fuentes oficiales de contratación en un catálogo consultable y ofrece una API segura para consumidores externos.",
+        sources: "FUENTES", catalog: "CATÁLOGO", search: "BÚSQUEDA", operate: "GESTIÓN", deploy: "DESPLIEGUE", cardSourcesTitle: "Fuentes oficiales de contratación", cardSourcesText: "Importa anuncios PLACSP Atom/CODICE de perfiles de contratación alojados y plataformas agregadas.", cardCatalogTitle: "Registros trazables", cardCatalogText: "Conserva en cada registro la identidad del proveedor, los identificadores originales, las etiquetas de fuente y los enlaces oficiales.", cardSearchTitle: "Búsqueda y filtros", cardSearchText: "Busca por fecha de publicación, importe y texto, y pagina por el catálogo almacenado.", cardApiTitle: "Acceso protegido con OAuth", cardApiText: "Los clientes externos usan credenciales OAuth y el permiso dedicado de solo lectura <code>tenders:read</code>.", cardOperateTitle: "Espacio de administración", cardOperateText: "Gestiona la configuración, clientes API, sincronización, búsquedas guardadas y notificaciones.", cardDeployTitle: "Infraestructura autohospedada", cardDeployText: "Ejecuta la aplicación con Docker Compose, PostgreSQL, Redis y Nginx en desarrollo o producción.",
+        architectureKicker: "Límites claros", architectureTitle: "Diseñada para un espacio<br>de contratación mantenible.", architectureNote: "El backend sigue los límites de DDD y Clean Architecture: los adaptadores de transporte y persistencia quedan fuera de la lógica de aplicación y dominio.", archApiTitle: "API Rust", archApiText: "Axum y Tokio exponen la API; los casos de lectura CQRS permiten buscar, consultar detalles y obtener resúmenes del catálogo.", archFrontendTitle: "Administración React", archFrontendText: "Una interfaz TypeScript ofrece el espacio de trabajo operativo y consume servicios API específicos por funcionalidad.", archPersistenceTitle: "Persistencia y límites", archPersistenceText: "PostgreSQL almacena licitaciones y estado de la aplicación. Redis permite compartir contadores de límites entre procesos API.", archSourcesTitle: "Adaptadores de fuentes oficiales", archSourcesText: "Los datos Atom/CODICE de cada proveedor se transforman en registros canónicos preservando su identidad y procedencia.",
+        demoKicker: "Descúbrela en acción", demoTitle: "Demo del producto.", demoNote: "Recorrido por la aplicación actual y su flujo de descubrimiento de licitaciones.", videoFallback: "Tu navegador no admite vídeo integrado.", downloadDemo: "Descargar la demo", demoCaption: "TENDERS · RECORRIDO DEL PRODUCTO",
+        docsKicker: "Documentación del proyecto", docsTitle: "Explora la documentación.", docsNote: "Referencias de implementación, arquitectura, API y operaciones mantenidas junto al código.", docApiTitle: "API externa", docApiText: "Autenticación OAuth, endpoints de licitaciones y documentación de la API.", docArchitectureTitle: "Arquitectura", docArchitectureText: "Componentes del sistema, límites y decisiones de persistencia.", docPrinciplesTitle: "Principios de diseño", docPrinciplesText: "DDD, Clean Architecture, CQRS y guía de conformidad.", docBackendTitle: "Backend", docBackendText: "Módulos Rust, grupos de API HTTP y almacenamiento.", docFrontendTitle: "Frontend", docFrontendText: "Estructura React, funcionalidades e integración con la API.", docOperationsTitle: "Operaciones y seguridad", docOperationsText: "Despliegue, configuración y límites de seguridad.",
+        ctaTitle: "Empieza con Tenders.", ctaText: "Ejecuta el entorno de desarrollo con Docker Compose y explora la API y la documentación técnica.", quickStart: "Inicio rápido ↗", githubRepository: "Repositorio en GitHub", footerCopyright: "© Tenders · Inteligencia en contratación pública"
+      }
+    };
+    function setLanguage(language) {
+      const messages = translations[language];
+      currentLanguage = language;
+      document.documentElement.lang = language;
+      document.title = messages.pageTitle;
+      document.querySelector('meta[name="description"]').content = messages.description;
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.innerHTML = messages[element.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
+        element.alt = messages[element.dataset.i18nAlt];
+      });
+      document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
+        element.setAttribute("aria-label", messages[element.dataset.i18nAriaLabel]);
+      });
+      document.querySelectorAll("[data-language]").forEach((element) => {
+        element.setAttribute("aria-pressed", String(element.dataset.language === language));
+      });
+      setTheme(document.documentElement.dataset.theme || "dark");
+      try { localStorage.setItem(languageKey, language); } catch {}
+    }
+    let savedLanguage = null;
+    try { savedLanguage = localStorage.getItem(languageKey); } catch {}
+    const preferredLanguage = savedLanguage || (navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
+    setLanguage(translations[preferredLanguage] ? preferredLanguage : "en");
+    document.querySelectorAll("[data-language]").forEach((element) => {
+      element.addEventListener("click", () => setLanguage(element.dataset.language));
+    });
     function setTheme(theme) {
       document.documentElement.dataset.theme = theme;
       const light = theme === "light";
-      button.textContent = light ? "☾ Dark" : "☼ Light";
-      button.setAttribute("aria-label", `Switch to ${light ? "dark" : "light"} mode`);
+      const labels = currentLanguage === "es"
+        ? { text: light ? "☾ Oscuro" : "☼ Claro", aria: light ? "Cambiar al modo oscuro" : "Cambiar al modo claro" }
+        : { text: light ? "☾ Dark" : "☼ Light", aria: `Switch to ${light ? "dark" : "light"} mode` };
+      button.textContent = labels.text;
+      button.setAttribute("aria-label", labels.aria);
     }
     let savedTheme = null;
     try { savedTheme = localStorage.getItem(storageKey); } catch {}
