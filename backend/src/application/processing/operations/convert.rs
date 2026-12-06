@@ -92,7 +92,15 @@ fn to_json(parsed: &ParsedFile, headers: &[String]) -> CoreResult<Vec<u8>> {
 }
 
 fn to_ndjson(parsed: &ParsedFile, headers: &[String]) -> CoreResult<Vec<u8>> {
-    let mut out = Vec::with_capacity(parsed.data.len() * 64);
+    // This is only a capacity hint; large inputs must not trigger a multi-GB
+    // eager allocation. Vec grows safely as serialized output is appended.
+    const INITIAL_CAPACITY_LIMIT: usize = 1024 * 1024;
+    let initial_capacity = parsed
+        .data
+        .len()
+        .saturating_mul(64)
+        .min(INITIAL_CAPACITY_LIMIT);
+    let mut out = Vec::with_capacity(initial_capacity);
     for row in &parsed.data {
         let obj = Value::Object(row_object(row, headers));
         serde_json::to_writer(&mut out, &obj)
