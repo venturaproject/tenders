@@ -7,7 +7,7 @@ services:
     volumes:
       - ./infrastructure/nginx/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "8085:80"        # single entrypoint: http://localhost:8085
+      - "${NGINX_PORT:-8085}:80" # set NGINX_PORT if the default port is occupied
 
   # Persistence for users / sessions / API clients / tokens. The API only uses
   # it when DATABASE_URL is set in .env — leave it unset for a pure in-memory run.
