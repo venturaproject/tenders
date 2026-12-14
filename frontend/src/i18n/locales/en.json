@@ -889,5 +889,19 @@
     "tenders.notification_match_body": "This tender matches the saved search.",
     "tenders.notification_official_tender": "Official title",
     "tenders.notification_authority": "Contracting authority: {authority}",
-    "tenders.all_interest_areas": "All areas"
+    "tenders.all_interest_areas": "All areas",
+    "mcp.consent.title": "Authorize MCP connection",
+    "mcp.consent.description": "Review the requested access before connecting this application to your account.",
+    "mcp.consent.client_label": "Application requesting access",
+    "mcp.consent.account": "Signed in as {email}",
+    "mcp.consent.permissions": "Requested permissions",
+    "mcp.consent.read_title": "Read the tender catalog",
+    "mcp.consent.read_description": "Search tenders and view their published details. This application cannot create, change, or delete information.",
+    "mcp.consent.revoke_note": "You can revoke access by revoking the token from your MCP client.",
+    "mcp.consent.cancel": "Cancel",
+    "mcp.consent.approve": "Authorize access",
+    "mcp.consent.back": "Back to workspace",
+    "mcp.consent.invalid": "This authorization request is invalid or has expired.",
+    "mcp.consent.session": "Sign in to Tenders, then try connecting again.",
+    "mcp.consent.failed": "Could not complete authorization."
 }

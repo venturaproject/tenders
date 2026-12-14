@@ -10,6 +10,7 @@ const PermissionsRoute = lazy(() => import('@/routes/permissions-route'))
 const SettingsRoute = lazy(() => import('@/routes/settings-route'))
 const TendersDashboard = lazy(() => import('@/pages/tenders-dashboard'))
 const TendersLoginPage = lazy(() => import('@/pages/tenders-login'))
+const McpConsentPage = lazy(() => import('@/pages/mcp-consent'))
 const SavedSearchesPage = lazy(() => import('@/pages/saved-searches'))
 const TendersHome = lazy(() => import('@/pages/tenders-home'))
 const NotificationsPage = lazy(() => import('@/pages/tenders-notifications'))
@@ -57,6 +58,7 @@ export const guestRoutes: RouteObject[] = [
 // ── Private routes (authenticated only) ──────────────────────────────────────
 
 export const privateRoutes: RouteObject[] = [
+  { path: '/oauth/consent', element: <Suspense fallback={<RouteLoading />}><McpConsentPage /></Suspense> },
   { path: '/admin', element: <TendersHomeRoute /> },
   { path: '/admin/tenders', element: <TendersWorkspace /> },
   { path: '/admin/saved-searches', element: <SavedSearchesRoute /> },

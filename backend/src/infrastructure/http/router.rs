@@ -13,8 +13,9 @@ use tower_http::{
 
 use super::handlers::{
     api_clients, application_settings, auth, batch, dashboard, ext_auth, generate, jobs,
-    jobs_admin, meta, ocr, pdf, permissions, process, process_ops, roles, saved_searches,
-    tender_api, tender_notifications, tender_queries, tender_sync, tenders, users, webhook_outbox,
+    jobs_admin, mcp_oauth, meta, ocr, pdf, permissions, process, process_ops, roles,
+    saved_searches, tender_api, tender_notifications, tender_queries, tender_sync, tenders, users,
+    webhook_outbox,
 };
 use super::middleware::security;
 use super::openapi::ApiDoc;
@@ -133,6 +134,25 @@ pub fn build(state: Arc<AppState>) -> Router {
         .route("/api/v1/auth/me/avatar", post(auth::avatar))
         .route("/api/v1/auth/logout", post(auth::logout))
         .route("/api/v1/auth/refresh", post(auth::refresh))
+        // OAuth 2.1 public-client flow for remote MCP connections.
+        .route(
+            "/.well-known/oauth-authorization-server",
+            get(mcp_oauth::metadata),
+        )
+        .route(
+            "/.well-known/oauth-protected-resource",
+            get(mcp_oauth::resource_metadata),
+        )
+        .route("/api/oauth/register", post(mcp_oauth::register))
+        .route("/api/oauth/authorize", get(mcp_oauth::authorize))
+        .route(
+            "/api/oauth/authorize/details",
+            get(mcp_oauth::consent_details),
+        )
+        .route("/api/oauth/authorize/decision", post(mcp_oauth::decision))
+        .route("/api/oauth/token", post(mcp_oauth::token))
+        .route("/api/oauth/revoke", post(mcp_oauth::revoke))
+        .route("/api/mcp", get(mcp_oauth::mcp_get).post(mcp_oauth::mcp))
         // Batch-job history for the admin UI (session cookie + admin role)
         .route(
             "/api/v1/jobs",

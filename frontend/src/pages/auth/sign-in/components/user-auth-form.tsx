@@ -24,9 +24,10 @@ type FormData = { login: string; password: string; remember: boolean }
 type UserAuthFormProps = HTMLAttributes<HTMLDivElement> & {
   status?: string
   canResetPassword?: boolean
+  redirectTo?: string
 }
 
-export function UserAuthForm({ className, status, canResetPassword = true, ...props }: UserAuthFormProps) {
+export function UserAuthForm({ className, status, canResetPassword = true, redirectTo, ...props }: UserAuthFormProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
   const setAuth = useAuthStore((s) => s.setAuth)
@@ -38,7 +39,11 @@ export function UserAuthForm({ className, status, canResetPassword = true, ...pr
     try {
       const session = await getAuthAdapter().login(data)
       setAuth(session.user, session.permissions, session.roles)
-      navigate('/admin')
+      if (redirectTo?.startsWith('/api/oauth/') && !redirectTo.startsWith('//')) {
+        window.location.assign(redirectTo)
+      } else {
+        navigate('/admin')
+      }
     } catch (err) {
       const message =
         (err as { response?: { data?: { message?: string } } }).response?.data?.message ??

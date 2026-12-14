@@ -960,5 +960,19 @@
     "tenders.notification_match_body": "Esta licitación coincide con la búsqueda guardada.",
     "tenders.notification_official_tender": "Título oficial",
     "tenders.notification_authority": "Órgano de contratación: {authority}",
-    "tenders.all_interest_areas": "Todas las áreas"
+    "tenders.all_interest_areas": "Todas las áreas",
+    "mcp.consent.title": "Autorizar conexión MCP",
+    "mcp.consent.description": "Revisa el acceso solicitado antes de conectar esta aplicación con tu cuenta.",
+    "mcp.consent.client_label": "Aplicación que solicita acceso",
+    "mcp.consent.account": "Conectada como {email}",
+    "mcp.consent.permissions": "Permisos solicitados",
+    "mcp.consent.read_title": "Consultar el catálogo de licitaciones",
+    "mcp.consent.read_description": "Buscar licitaciones y consultar sus datos publicados. Esta aplicación no podrá crear, modificar ni eliminar información.",
+    "mcp.consent.revoke_note": "Puedes retirar el acceso revocando el token desde el cliente MCP.",
+    "mcp.consent.cancel": "Cancelar",
+    "mcp.consent.approve": "Autorizar acceso",
+    "mcp.consent.back": "Volver al espacio de trabajo",
+    "mcp.consent.invalid": "La solicitud de autorización no es válida o ha caducado.",
+    "mcp.consent.session": "Inicia sesión en Tenders y vuelve a intentar la conexión.",
+    "mcp.consent.failed": "No se pudo completar la autorización."
 }

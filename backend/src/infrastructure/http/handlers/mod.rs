@@ -7,6 +7,7 @@ pub mod ext_auth;
 pub mod generate;
 pub mod jobs;
 pub mod jobs_admin;
+pub mod mcp_oauth;
 pub mod meta;
 pub mod ocr;
 pub mod pdf;

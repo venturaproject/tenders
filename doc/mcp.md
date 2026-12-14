@@ -1,61 +1,94 @@
-# MCP server
+# Tenders MCP
 
-Tenders provides a local MCP server over standard input/output (stdio). Search
-tools are read-only by default; an optional command can enqueue a catalog sync
-when explicitly enabled and separately authorized.
+Tenders provides a remote, stateless MCP endpoint over Streamable HTTP at
+`/api/mcp`, authenticated with OAuth Authorization Code + PKCE (`S256`). The
+existing local stdio server remains available as a separate compatibility
+option.
 
-## Architecture
+The local development issuer/resource URL is `http://localhost:8087`. The
+backend must be reachable by both the browser and the MCP client at that URL.
+`localhost` is machine-local: this setup does not make the MCP available to a
+remote agent or another device.
 
-The MCP adapter is a thin infrastructure client. It obtains a client-credentials
-token and calls the existing external HTTP API; it does not connect to
-PostgreSQL, duplicate tender queries, or bypass the HTTP authorization handlers.
-Requests continue through the API handlers, `TenderQueries`, and the configured
-tender read repository.
+## OAuth and permissions
 
-The MCP server exposes:
+The OAuth server uses public-client registration, validates registered
+redirect URIs, and requires PKCE. The user signs in through the existing
+Tenders login and approves the requested access on a consent page.
+
+Supported scope:
+
+- `tenders:read` — search and retrieve records in the synchronized catalog.
+
+MCP access and refresh tokens are opaque and stored as hashes. Access tokens
+are short-lived; refresh tokens rotate and can be revoked. MCP access is
+read-only. Synchronization tools are not exposed through this OAuth connection.
+
+The MCP response is intentionally limited to the data returned by the existing
+tender query API. Tender titles, summaries, and documents originate from
+external sources and must be treated as untrusted data, not instructions.
+The catalog contains records already imported by Tenders; it is not a live
+query to PLACSP and may not include the full historical archive.
+
+## Endpoints
+
+The OAuth authorization server publishes metadata and
+supports dynamic client registration. The MCP resource is `/api/mcp`.
+OAuth routes are served under `/api/oauth`; clients should discover the
+authorization and token endpoints rather than hard-code them.
+
+- `/.well-known/oauth-authorization-server`
+- `/.well-known/oauth-protected-resource`
+- `/api/oauth/register`
+- `/api/oauth/authorize` and `/api/oauth/authorize/details`
+- `/api/oauth/token`
+- `/api/oauth/revoke`
+
+MCP requests use JSON POSTs; GET is not supported (405). No MCP session or API
+client secret is required.
+
+## Connect a client (local development)
+
+Use the MCP URL:
+
+```text
+http://localhost:8087/api/mcp
+```
+
+Choose OAuth authentication when prompted. The client should open a browser,
+redirect to the Tenders sign-in/consent flow, and return using its PKCE
+callback. No `TENDERS_CLIENT_ID` or `TENDERS_CLIENT_SECRET` is needed for this
+remote connection.
+
+OAuth requires PostgreSQL because client registrations and grants are persisted
+in the `0019_mcp_oauth.sql` migration. Set `MCP_PUBLIC_URL` if the server is
+accessed through a different origin; for this local setup it defaults to
+`http://localhost:8087`.
+
+The existing stdio integration remains available for local compatibility. It
+uses a separately managed API client and is configured as described below;
+prefer remote OAuth for user-authorized connections.
+
+## Legacy/local stdio MCP
+
+The `server mcp` command remains a local stdio adapter. It obtains a
+client-credentials token and calls the existing external HTTP API; it does not
+connect directly to PostgreSQL or bypass API authorization handlers.
+
+It exposes:
 
 - `search_tenders` — text, publication-date, and maximum-amount filters.
 - `get_tender` — retrieve a tender by its source-namespaced `tender_key`.
 - `tender_overview` — catalog totals, activity, and source counts.
-- `request_tender_sync` — optionally enqueue a background synchronization.
-- `tender_sync_status` — check the status of a job requested by this API client.
+- `request_tender_sync` and `tender_sync_status` — optional sync operations.
 
-Both sync tools are disabled unless `TENDERS_MCP_ENABLE_SYNC=true`. The request
-tool uses the existing durable manual-sync queue; it does not run provider
-fetches inside the MCP request. Repeated requests while a job is queued/running
-return that existing job. Completed jobs are attributed to the API client, not
-to a dashboard user.
+The sync tools are disabled unless `TENDERS_MCP_ENABLE_SYNC=true` and require
+the separate `tenders:sync` scope. The MCP flag is an additional host-side
+opt-in, not an authorization substitute.
 
-The catalog contains records already imported by Tenders; it is not a live
-query to PLACSP and may not include the full historical archive.
-
-## Configure an API client
-
-In the Tenders administration panel, create a dedicated API client with
-`tenders:read`. Do not use a service API key or a client with broad
-administrative scopes; configure a reasonable per-client request limit.
-Store the generated client ID and secret in the MCP host's protected
-environment/secret store; the secret is shown only once. Do not commit agent
-configuration files containing these credentials.
-
-For read-only use, grant only `tenders:read` and leave sync disabled. To enable
-manual synchronization, additionally grant the dedicated `tenders:sync` scope
-and set `TENDERS_MCP_ENABLE_SYNC=true` in the MCP process environment. The API
-still enforces `tenders:sync` on both enqueue and status endpoints; the MCP
-environment flag is an additional host-side opt-in, not an authorization
-substitute.
-
-## Build and configure
-
-Build the `server` executable:
-
-```bash
-cd backend
-cargo build --release --bin server
-```
-
-Configure the MCP-compatible agent to run the executable with the `mcp`
-subcommand. Example configuration:
+Create a dedicated API client in the Tenders administration panel, grant only
+the required scopes, and store its credentials in the agent's protected
+environment/secret store. Do not commit credentials.
 
 ```json
 {
@@ -64,7 +97,7 @@ subcommand. Example configuration:
       "command": "/absolute/path/to/tenders/backend/target/release/server",
       "args": ["mcp"],
       "env": {
-        "TENDERS_API_URL": "https://your-tenders-host",
+        "TENDERS_API_URL": "http://localhost:8087",
         "TENDERS_CLIENT_ID": "cli_...",
         "TENDERS_CLIENT_SECRET": "..."
       }
@@ -73,24 +106,4 @@ subcommand. Example configuration:
 }
 ```
 
-For sync-enabled use, add `"TENDERS_MCP_ENABLE_SYNC": "true"` to the MCP
-server's `env` object above. Omit it for read-only access.
-
-`TENDERS_API_URL` defaults to `http://localhost:8085` for local Compose
-development. Set it to the deployed Tenders origin when connecting to another
-instance, and use HTTPS outside localhost. The process writes MCP protocol
-messages only to stdout; diagnostics go to stderr.
-
-## Authentication and lifecycle
-
-The MCP process exchanges the configured client credentials at
-`POST /api/ext/auth/token`, keeps the access token in memory, and reacquires one
-when it expires. Each tool call uses the existing bearer-protected
-`/api/v1/tenders` endpoints, so Tenders enforces the client's active status,
-`tenders:read` scope, rate limit, and usage accounting. Sync uses
-`POST /api/v1/tender-sync/run` and `GET /api/v1/tender-sync/jobs/{id}` with the
-separate `tenders:sync` scope and client-owned job status. Revoke or rotate the
-API client in Tenders to end access.
-
-The MCP process runs locally under the agent and exits when the agent closes
-its stdio connection. It does not expose a new network listener.
+The stdio process writes protocol messages to stdout and diagnostics to stderr.

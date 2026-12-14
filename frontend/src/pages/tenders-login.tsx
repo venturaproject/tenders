@@ -2,10 +2,13 @@ import { Check, ShieldCheck } from 'lucide-react'
 import { UserAuthForm } from '@/pages/auth/sign-in/components/user-auth-form'
 import { useI18n } from '@/i18n/context'
 import { APP_NAME } from '@/config/env'
+import { useSearchParams } from 'react-router-dom'
 import './tenders-login.css'
 
 export default function TendersLoginPage() {
   const { t, currentLang, changeLanguage } = useI18n()
+  const [searchParams] = useSearchParams()
+  const redirectTo = searchParams.get('next') ?? undefined
 
   return (
     <main className="auth-shell">
@@ -47,7 +50,7 @@ export default function TendersLoginPage() {
             <h2>{t('tenders.login_heading')}</h2>
             <p>{t('tenders.auth_login_description')}</p>
           </div>
-          <UserAuthForm canResetPassword={false} className="tenders-auth-form" />
+          <UserAuthForm canResetPassword={false} className="tenders-auth-form" redirectTo={redirectTo} />
           <p className="auth-card-footer">{t('tenders.auth_footer')}</p>
         </div>
       </section>
